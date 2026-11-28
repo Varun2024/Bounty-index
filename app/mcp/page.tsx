@@ -120,6 +120,19 @@ export default function McpPage(): React.JSX.Element {
         {/* Fuzz, the nose behind the endpoint. Pet him. */}
         <div className="relative aspect-[3/2] overflow-hidden rounded-2xl border border-neutral-900 bg-neutral-950">
           <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(55% 55% at 50% 46%, rgba(16,165,111,0.12), transparent 70%)' }} />
+          {/* Patched into an agent over the wire: a chip queries Fuzz, data flows down the line. */}
+          <div aria-hidden className="absolute inset-0">
+            <style>{`
+              .mcp-chip{position:absolute;top:calc(50% - 10px);right:13%;width:20px;height:20px;border:1px solid rgba(16,165,111,.55);border-radius:4px;background:rgba(16,165,111,.06)}
+              .mcp-chip::before,.mcp-chip::after{content:"";position:absolute;top:5px;bottom:5px;width:1px;background:rgba(16,165,111,.45)}
+              .mcp-chip::before{left:6px}.mcp-chip::after{right:6px}
+              .mcp-wire{position:absolute;top:calc(50% - 1px);right:17%;width:30%;height:2px;background:linear-gradient(90deg,rgba(16,165,111,.7) 0 26%,transparent 26% 100%);background-size:22px 100%;animation:mcp-flow 1.15s linear infinite}
+              @keyframes mcp-flow{to{background-position:-22px 0}}
+              @media (prefers-reduced-motion:reduce){.mcp-wire{animation:none;background:linear-gradient(90deg,rgba(16,165,111,.3),transparent)}}
+            `}</style>
+            <span className="mcp-wire" />
+            <span className="mcp-chip" />
+          </div>
           <div className="absolute inset-0 flex items-center justify-center">
             <FuzzSvg mood="idle" pettable sizeClass="w-[180px] h-[180px] md:w-[230px] md:h-[230px]" label="Fuzz, the nose behind the MCP endpoint" />
           </div>

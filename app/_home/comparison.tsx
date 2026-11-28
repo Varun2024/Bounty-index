@@ -56,6 +56,19 @@ export function Comparison() {
               emerald glow, the living hound centered. Pet him. */}
           <div className="reveal reveal-delay-1 relative aspect-[4/3] overflow-hidden rounded-2xl border border-neutral-900 bg-neutral-950">
             <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(55% 52% at 50% 44%, rgba(16,165,111,0.12), transparent 70%)' }} />
+            {/* The fragmented alternatives: scattered, disconnected, dim, drifting at the edges. */}
+            <div aria-hidden className="absolute inset-0">
+              <style>{`
+                .cmp-frag{position:absolute;width:24px;height:24px;border:1px solid #2a2a30;border-radius:6px;background:rgba(255,255,255,.02);opacity:.55;animation:cmp-drift 7s ease-in-out infinite}
+                @keyframes cmp-drift{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+                @media (prefers-reduced-motion:reduce){.cmp-frag{animation:none}}
+              `}</style>
+              <span className="cmp-frag" style={{ top: '14%', left: '11%' }} />
+              <span className="cmp-frag" style={{ top: '70%', left: '15%', animationDelay: '-2s' }} />
+              <span className="cmp-frag" style={{ top: '20%', right: '13%', animationDelay: '-4s' }} />
+              <span className="cmp-frag" style={{ top: '64%', right: '11%', animationDelay: '-1s' }} />
+              <span className="cmp-frag" style={{ top: '44%', right: '7%', animationDelay: '-3.2s' }} />
+            </div>
             <div className="absolute inset-0 flex items-center justify-center">
               <FuzzSvg mood="idle" pettable sizeClass="w-[190px] h-[190px] md:w-[250px] md:h-[250px]" label="Fuzz, keeping one unified index" />
             </div>
