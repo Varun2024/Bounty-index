@@ -10,6 +10,7 @@ import { FinalCTA } from './_home/final-cta';
 import { Sponsors } from './_home/sponsors';
 import { SectionOrnament } from './_home/shared';
 import { datasetLd, jsonLdScript } from '@/lib/structured-data';
+import { buildFuzzLines } from '@/lib/fuzz-lines';
 
 // ISR: home data (stats, top payouts, recently added, trending) refreshes once an hour,
 // the ingest cron revalidates the PROGRAMS_CACHE_TAG when it runs, and the only user-specific
@@ -29,6 +30,9 @@ export default async function Home() {
     listPlatformsWithCounts().catch(() => [] as { platform: string; programs: number }[]),
   ]);
 
+  // Real findings for Fuzz to report, derived from data already fetched above (no extra queries).
+  const fuzzLines = buildFuzzLines({ stats: s, top, trending, changes });
+
   return (
     <>
       {/* Dataset JSON-LD: the index is a dataset, so declare it as one (with downloadable
@@ -45,7 +49,7 @@ export default async function Home() {
       <SectionOrnament />
       <Comparison />
       <Receipts s={s} />
-      <FuzzPlay />
+      <FuzzPlay liveLines={fuzzLines} />
       <Sponsors />
       <FinalCTA s={s} />
     </>
