@@ -1,21 +1,20 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { stats, topPayouts } from '@/lib/db/queries';
 import { formatBounty, relativeTime } from '@/lib/format';
 import { HeroScopeCheck } from './hero-scope-check';
+import { FuzzMascot } from './fuzz-mascot';
 
 interface HeroProps {
   s: Awaited<ReturnType<typeof stats>> | null;
   top: Awaited<ReturnType<typeof topPayouts>>;
   mcpRequests: number;
-  bgIdentifiers: string[];
+  fuzzLines: string[];
 }
 
-// Illustration-forward hero: Fuzz tracking a bug through the index is the dominant visual (the scene
-// carries the right half and bleeds off the edge, like a real product hero), with the confident
-// positioning line and the live scope check overlaid on the darker left. The old faint-identifier
-// backdrop is gone; the scene is the atmosphere now.
-export function Hero({ s, top, mcpRequests }: HeroProps) {
+// Mascot-forward hero: text on the left, the living Fuzz on the right reporting real findings from
+// the index as he works. He replaces the old static hunt-scene illustration (that scene now lives on
+// the 404 page). The dark-stage band is the atmosphere.
+export function Hero({ s, top, mcpRequests, fuzzLines }: HeroProps) {
   const lastIngest = s?.lastIngestAt ? relativeTime(s.lastIngestAt) : null;
   const programCount = s?.programs.toLocaleString() ?? null;
   const platformCount = s?.platforms ?? 6;
@@ -23,31 +22,9 @@ export function Hero({ s, top, mcpRequests }: HeroProps) {
 
   return (
     <section className="dark-stage relative overflow-hidden">
-      {/* Desktop: the hunt scene covers the hero, anchored right so Fuzz + the bug stay in view and
-          bleed off the edge. Scrims keep the left text readable and fade the scene into the page. */}
-      <div className="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden>
-        <Image src="/fuzz-hero.webp" alt="" fill priority sizes="100vw" className="object-cover object-right" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0b] from-30% via-[#0a0a0b]/80 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0a0a0b] to-transparent" />
-        <div className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-[#0a0a0b] to-transparent" />
-      </div>
-
       <div className="relative max-w-[1280px] mx-auto px-6">
-        {/* Mobile: the scene leads, bleeding full-width and fading down into the headline so it reads
-            as one composition (desktop uses the absolute background above instead). */}
-        <div className="lg:hidden -mx-6 relative">
-          <Image
-            src="/fuzz-hero.webp"
-            alt="Fuzz, the scope hound, following a scent trail to a bug across the index"
-            width={1600}
-            height={1600}
-            priority
-            className="w-full h-auto"
-          />
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0a0a0b] to-transparent" />
-        </div>
-
-        <div className="max-w-xl -mt-12 pb-10 lg:mt-0 lg:pt-24 lg:pb-24 lg:min-h-[88vh] lg:flex lg:flex-col lg:justify-center animate-[fadeUp_.7s_ease-out_both]">
+        <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-12 items-center lg:min-h-[88vh] py-14 lg:py-0">
+        <div className="max-w-xl animate-[fadeUp_.7s_ease-out_both]">
           {/* Trust line, above the headline on desktop; hidden on mobile so the headline sits
               directly on the scene's fading edge. */}
           <p className="hidden lg:flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-400">
@@ -114,6 +91,15 @@ export function Hero({ s, top, mcpRequests }: HeroProps) {
               </Link>
             )}
           </div>
+        </div>
+
+        {/* Right: the living Fuzz, reporting real findings as he works. */}
+        <div className="flex justify-center lg:justify-end animate-[fadeUp_.9s_ease-out_both]">
+          <FuzzMascot
+            liveLines={fuzzLines}
+            sizeClass="w-[260px] h-[260px] sm:w-[320px] sm:h-[320px] lg:w-[380px] lg:h-[380px]"
+          />
+        </div>
         </div>
       </div>
     </section>

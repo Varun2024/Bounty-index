@@ -1,5 +1,6 @@
 // Fuzz's hunter-flavored one-liners. Shared by the passive corner whisper (FuzzWhisper) and the
-// interactive home mascot (FuzzPlay). Kept genuine and specific: no buzzwords, no em dashes.
+// hero mascot (FuzzMascot) as a fallback when there are no live findings. Genuine and specific:
+// no buzzwords, no em dashes.
 export const FUZZ_LINES = [
   'Recon pays. Map the scope before you poke it.',
   'The boring programs have the lonely bugs.',

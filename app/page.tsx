@@ -1,11 +1,10 @@
-import { stats, topPayouts, getRecentChanges, trendingNewPayouts, mcpTotalRequests, sampleScopeIdentifiers, disclosedPayoutDistribution, listPlatformsWithCounts } from '@/lib/db/queries';
+import { stats, topPayouts, getRecentChanges, trendingNewPayouts, mcpTotalRequests, disclosedPayoutDistribution, listPlatformsWithCounts } from '@/lib/db/queries';
 import { Ticker } from '@/app/_ui/ticker';
 import { Hero } from './_home/hero';
 import { Signals } from './_home/signals';
 import { Comparison } from './_home/comparison';
 import { Features } from './_home/features';
 import { Receipts } from './_home/receipts';
-import { FuzzPlay } from './_home/fuzz-play';
 import { FinalCTA } from './_home/final-cta';
 import { Sponsors } from './_home/sponsors';
 import { SectionOrnament } from './_home/shared';
@@ -19,13 +18,12 @@ export const revalidate = 3600;
 
 // Order is value-first: pitch → prove with live data → feature detail → why-not-them → trust → how → convert.
 export default async function Home() {
-  const [s, top, changes, trending, mcpRequests, bgIdentifiers, payoutDist, platformCounts] = await Promise.all([
+  const [s, top, changes, trending, mcpRequests, payoutDist, platformCounts] = await Promise.all([
     stats().catch(() => null),
     topPayouts(5).catch(() => []),
     getRecentChanges(168, 6).catch(() => []),
     trendingNewPayouts(6, 30).catch(() => []),
     mcpTotalRequests().catch(() => 0),
-    sampleScopeIdentifiers(16).catch(() => []),
     disclosedPayoutDistribution().catch(() => null),
     listPlatformsWithCounts().catch(() => [] as { platform: string; programs: number }[]),
   ]);
@@ -41,7 +39,7 @@ export default async function Home() {
       {s && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(datasetLd(s)) }} />
       )}
-      <Hero s={s} top={top} mcpRequests={mcpRequests} bgIdentifiers={bgIdentifiers} />
+      <Hero s={s} top={top} mcpRequests={mcpRequests} fuzzLines={fuzzLines} />
       <Ticker />
       <Signals changes={changes} trending={trending} dist={payoutDist} platforms={platformCounts} />
       <SectionOrnament />
@@ -49,7 +47,6 @@ export default async function Home() {
       <SectionOrnament />
       <Comparison />
       <Receipts s={s} />
-      <FuzzPlay liveLines={fuzzLines} />
       <Sponsors />
       <FinalCTA s={s} />
     </>
