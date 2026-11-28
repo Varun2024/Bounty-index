@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import { FuzzSvg } from '@/app/_ui/fuzz-svg';
 import { McpSupport } from './mcp-support';
 
 export const metadata: Metadata = {
@@ -117,16 +117,12 @@ export default function McpPage(): React.JSX.Element {
           </dl>
         </div>
 
-        {/* Fuzz patched into an agent over the wire. */}
-        <div className="relative aspect-[3/2] overflow-hidden rounded-2xl border border-neutral-900">
-          <Image
-            src="/fuzz-mcp.webp"
-            alt="Fuzz connected to an AI agent over the Model Context Protocol"
-            fill
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            priority
-            className="object-cover object-center"
-          />
+        {/* Fuzz, the nose behind the endpoint. Pet him. */}
+        <div className="relative aspect-[3/2] overflow-hidden rounded-2xl border border-neutral-900 bg-neutral-950">
+          <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(55% 55% at 50% 46%, rgba(16,165,111,0.12), transparent 70%)' }} />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <FuzzSvg mood="idle" pettable sizeClass="w-[180px] h-[180px] md:w-[230px] md:h-[230px]" label="Fuzz, the nose behind the MCP endpoint" />
+          </div>
         </div>
       </section>
 

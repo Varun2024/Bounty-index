@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { FuzzSvg } from '@/app/_ui/fuzz-svg';
 import { SectionEyebrow, SectionGlow } from './shared';
 
 interface CompareRow {
@@ -52,16 +52,13 @@ export function Comparison() {
             </p>
           </div>
 
-          {/* Fuzz holds one unified index while the scattered sources drift apart. Framed as a
-              rectangular panel (cropped from the square art) so it reads as a tidy card, not a slab. */}
-          <div className="reveal reveal-delay-1 relative aspect-[4/3] overflow-hidden rounded-2xl border border-neutral-900">
-            <Image
-              src="/fuzz-index.webp"
-              alt="Fuzz keeping one unified index while scattered, disconnected sources drift apart"
-              fill
-              sizes="(max-width: 1024px) 100vw, 45vw"
-              className="object-cover object-[center_60%]"
-            />
+          {/* Fuzz holds the one unified index. The panel is his stage: dark ground, a faint
+              emerald glow, the living hound centered. Pet him. */}
+          <div className="reveal reveal-delay-1 relative aspect-[4/3] overflow-hidden rounded-2xl border border-neutral-900 bg-neutral-950">
+            <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(55% 52% at 50% 44%, rgba(16,165,111,0.12), transparent 70%)' }} />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <FuzzSvg mood="idle" pettable sizeClass="w-[190px] h-[190px] md:w-[250px] md:h-[250px]" label="Fuzz, keeping one unified index" />
+            </div>
           </div>
         </div>
 

@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { FuzzSvg } from '@/app/_ui/fuzz-svg';
 import type { getRecentChanges, trendingNewPayouts, PayoutDistribution } from '@/lib/db/queries';
 import { PulsePanel, ChangeRow, TrendingRow } from './pulse';
 import { PayoutPanel, CoveragePanel } from './data-illustration';
@@ -38,14 +38,11 @@ export function Signals({ changes, trending, dist, platforms }: SignalsProps) {
         </div>
 
         {/* Fuzz on watch: monitoring the index as rows move. */}
-        <div className="reveal relative aspect-[4/3] overflow-hidden rounded-2xl border border-neutral-900 lg:order-first">
-          <Image
-            src="/fuzz-signals.webp"
-            alt="Fuzz watching the index for scope and reward changes"
-            fill
-            sizes="(max-width: 1024px) 100vw, 45vw"
-            className="object-cover object-[center_42%]"
-          />
+        <div className="reveal relative aspect-[4/3] overflow-hidden rounded-2xl border border-neutral-900 bg-neutral-950 lg:order-first">
+          <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(55% 52% at 50% 44%, rgba(16,165,111,0.12), transparent 70%)' }} />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <FuzzSvg mood="sniff" pettable sizeClass="w-[190px] h-[190px] md:w-[250px] md:h-[250px]" label="Fuzz, watching the index for changes" />
+          </div>
         </div>
       </div>
 
