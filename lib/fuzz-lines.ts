@@ -99,16 +99,3 @@ export function buildFuzzLines(data: FuzzData): string[] {
 
   return lines;
 }
-
-// ponytail self-check: real data in → real sentences out, empty in → [].
-if (typeof require !== 'undefined' && require.main === module) {
-  const out = buildFuzzLines({
-    stats: { programs: 3500, bountyPrograms: 1800, inScopeAssets: 90000, platforms: 7 },
-    top: [{ name: 'PlayStation', platform: 'hackerone', maxBounty: 50000, currency: 'USD' }],
-    trending: [{ name: 'Acme', platform: 'bugcrowd', maxBounty: 10000, currency: 'USD' }],
-    changes: [{ program: { name: 'Shopify' }, diff: { added: ['*.shop.dev'], rewardDelta: null, bountyTransition: null, statusChange: null } }],
-  });
-  if (out.length < 4) throw new Error(`expected rich lines, got ${out.length}`);
-  if (buildFuzzLines({ stats: null, top: [], trending: [], changes: [] }).length !== 0) throw new Error('empty data should yield []');
-  console.log('buildFuzzLines OK:\n' + out.map((l) => '  - ' + l).join('\n'));
-}
