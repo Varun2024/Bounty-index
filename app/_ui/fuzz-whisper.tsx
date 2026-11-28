@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import { pickFuzzLine } from '@/lib/fuzz-lines';
+import { FuzzSvg } from '@/app/_ui/fuzz-svg';
 
 // Fuzz pops into the bottom-left corner every few minutes with a short word of encouragement,
 // then slips away on its own. Dismissible, non-blocking, and still under prefers-reduced-motion
@@ -79,14 +79,7 @@ export function FuzzWhisper() {
       }`}
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <Image
-        src="/fuzz.png"
-        alt=""
-        width={56}
-        height={56}
-        className="shrink-0 w-14 h-14 select-none"
-        draggable={false}
-      />
+      <FuzzSvg mood="idle" sizeClass="w-14 h-14" className="shrink-0" label="Fuzz" />
       <div className="relative flex-1 rounded-xl rounded-bl-sm border border-neutral-800 bg-background shadow-[0_18px_50px_-18px_rgba(0,0,0,0.85)] px-3.5 py-2.5">
         <button
           type="button"

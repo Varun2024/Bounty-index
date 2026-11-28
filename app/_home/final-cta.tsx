@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { stats } from '@/lib/db/queries';
+import { FuzzSvg } from '@/app/_ui/fuzz-svg';
 import { SectionEyebrow, SectionGlow } from './shared';
 
 interface FinalCTAProps {
@@ -54,12 +54,11 @@ export function FinalCTA({ s }: FinalCTAProps) {
 
           {/* Fuzz column */}
           <div className="order-first lg:order-last flex flex-col items-center lg:items-end gap-3">
-            <Image
-              src="/fuzz-found.png"
-              alt="Fuzz, bounty.index's scope hound, picking up a fresh bounty"
-              width={420}
-              height={420}
-              className="w-48 h-48 md:w-64 md:h-64 lg:w-80 lg:h-80"
+            <FuzzSvg
+              mood="found"
+              pettable
+              sizeClass="w-48 h-48 md:w-64 md:h-64 lg:w-80 lg:h-80"
+              label="Fuzz, your scope hound, picking up a fresh bounty"
             />
             <p className="mono text-[11px] text-neutral-400 text-center lg:text-right">
               Fuzz, your scope hound. He finds the scent so you can take the shot.

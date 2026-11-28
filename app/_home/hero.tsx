@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { stats, topPayouts } from '@/lib/db/queries';
 import { formatBounty, relativeTime } from '@/lib/format';
 import { HeroScopeCheck } from './hero-scope-check';
-import { FuzzMascot } from './fuzz-mascot';
+import { FuzzSvg } from '@/app/_ui/fuzz-svg';
 
 interface HeroProps {
   s: Awaited<ReturnType<typeof stats>> | null;
@@ -93,10 +93,11 @@ export function Hero({ s, top, mcpRequests, fuzzLines }: HeroProps) {
           </div>
         </div>
 
-        {/* Right: the living Fuzz, reporting real findings as he works. */}
+        {/* Right: the living Fuzz, reporting real findings as he works. Pet him. */}
         <div className="flex justify-center lg:justify-end animate-[fadeUp_.9s_ease-out_both]">
-          <FuzzMascot
+          <FuzzSvg
             liveLines={fuzzLines}
+            pettable
             sizeClass="w-[260px] h-[260px] sm:w-[320px] sm:h-[320px] lg:w-[380px] lg:h-[380px]"
           />
         </div>

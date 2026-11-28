@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Image from 'next/image';
+import { FuzzSvg } from '@/app/_ui/fuzz-svg';
 import { formatBounty, platformLabel, PLATFORM_META } from '@/lib/format';
 import type { findByDomain } from '@/lib/db/queries';
 
@@ -128,22 +128,10 @@ function Verdict({ domain, verdict, inScopePrograms, outOfScopePrograms, inScope
 
         {/* Fuzz reacts to the verdict: found the scent when in-scope, came up empty on no match. */}
         {verdict === 'in' && (
-          <Image
-            src="/fuzz-found.png"
-            alt="Fuzz the hound, found the scent"
-            width={80}
-            height={80}
-            className="ml-auto shrink-0 w-16 h-16 hidden sm:block"
-          />
+          <FuzzSvg mood="found" sizeClass="w-16 h-16" className="ml-auto shrink-0 hidden sm:block" label="Fuzz the hound, found the scent" />
         )}
         {verdict === 'none' && (
-          <Image
-            src="/fuzz-empty.png"
-            alt="Fuzz the hound, came up empty"
-            width={80}
-            height={80}
-            className="ml-auto shrink-0 w-16 h-16 hidden sm:block"
-          />
+          <FuzzSvg mood="idle" sizeClass="w-16 h-16" className="ml-auto shrink-0 hidden sm:block" label="Fuzz the hound, came up empty" />
         )}
       </div>
     </div>
