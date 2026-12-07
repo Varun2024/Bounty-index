@@ -43,7 +43,7 @@ export function Comparison() {
               Platforms list only their own. Directories show policies, not live scope. Raw JSON means
               living in <code className="mono text-neutral-200">jq</code>.{' '}
               <span className="text-neutral-400">
-                Not one tells you what moved overnight, whether a domain is in scope, or answers your agent over{' '}
+                Not one does it for you: what moved overnight, whether a domain is in scope, or an answer your agent reads over{' '}
                 <code className="mono text-neutral-400">MCP</code>.
               </span>
             </p>
@@ -138,28 +138,22 @@ export function Comparison() {
 
         {/* One-line verdict so the table lands a conclusion, not just data. */}
         <p className="mt-5 text-sm text-neutral-400">
-          <span className="text-emerald-300 font-medium">bounty.index</span> is the only one that does all five, across every platform, in one place.
+          <span className="text-emerald-300 font-medium">bounty.index</span> is the only one that does all five, across all seven platforms, in one place.
         </p>
       </div>
     </section>
   );
 }
 
+// On the active (bounty.index) row every cell reads emerald, descriptor cells like
+// "7 of 7 · unified" included, so the winning row's strongest value isn't dimmer than
+// its own checkmarks. One map, shared by the mobile card stack and the desktop table.
 function cellColor(value: string, active?: boolean): string {
-  if (value.startsWith('✓')) return active ? 'text-emerald-300' : 'text-emerald-400/80';
   if (value === '✗') return 'text-neutral-700';
-  return 'text-neutral-400';
+  if (active) return 'text-emerald-300';
+  return value.startsWith('✓') ? 'text-emerald-400/80' : 'text-neutral-400';
 }
 
 function CompareCell({ value, active }: { value: string; active?: boolean }) {
-  const isYes = value.startsWith('✓');
-  const isNo = value === '✗';
-  const cls = isYes
-    ? active
-      ? 'text-emerald-300'
-      : 'text-emerald-400/80'
-    : isNo
-      ? 'text-neutral-700'
-      : 'text-neutral-400';
-  return <div className={`px-4 py-3 mono text-xs ${cls}`}>{value}</div>;
+  return <div className={`px-4 py-3 mono text-xs ${cellColor(value, active)}`}>{value}</div>;
 }
