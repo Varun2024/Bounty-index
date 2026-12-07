@@ -32,3 +32,13 @@ jobs:
           NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           REVALIDATE_URL: ${{ secrets.REVALIDATE_URL }}
+
+      # Scrape-health canary: catches a source that completed 'ok' but silently lost coverage.
+      # Runs even if ingest failed (always()) so a total outage still reports; exits non-zero on a
+      # coverage collapse so the job reds. OPS_WEBHOOK_URL is optional (Discord ops channel).
+      - name: Scrape canary
+        if: always()
+        run: npm run canary
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          OPS_WEBHOOK_URL: ${{ secrets.OPS_WEBHOOK_URL }}
