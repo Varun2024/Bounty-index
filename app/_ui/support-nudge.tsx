@@ -103,12 +103,12 @@ export function SupportNudge({ settings }: { settings: SupportNudgeConfig }) {
     <div
       role="region"
       aria-label="Support bounty.index"
-      className={`fixed bottom-4 right-4 z-40 w-[min(22rem,calc(100vw-2rem))] transition-all duration-200 ease-out ${
+      className={`fixed bottom-4 right-4 z-40 w-[min(18.5rem,calc(100vw-2rem))] transition-all duration-200 ease-out ${
         shown ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
       }`}
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <div className="rounded-xl border border-neutral-800 bg-background shadow-[0_20px_60px_-16px_rgba(0,0,0,0.8)] p-4">
+      <div className="rounded-xl border border-neutral-800 bg-background shadow-[0_20px_60px_-16px_rgba(0,0,0,0.8)] p-3.5">
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm font-medium text-neutral-100">
             Still here? <span aria-hidden>☕</span>
@@ -125,7 +125,7 @@ export function SupportNudge({ settings }: { settings: SupportNudgeConfig }) {
           </button>
         </div>
 
-        <p className="mt-1.5 text-sm text-neutral-400 leading-relaxed">
+        <p className="mt-1 text-[13px] text-neutral-400 leading-relaxed">
           {authed
             ? 'Glad you’re using it. This runs on one person and a Neon bill, and a coffee goes straight to the server. No pressure, the index stays free.'
             : 'This is one person and a Neon bill. If the index saved you time, a coffee keeps it caffeinated. Or sign in to sync your watchlist (GitHub, no email, we can’t spam you). Free either way.'}
@@ -136,12 +136,12 @@ export function SupportNudge({ settings }: { settings: SupportNudgeConfig }) {
           target="_blank"
           rel="noreferrer noopener"
           onClick={() => remember(ENGAGED_DAYS)}
-          className="mt-3 w-full inline-flex items-center justify-center gap-2 mono text-sm px-4 py-2 bg-emerald-400 text-neutral-950 rounded-md hover:bg-emerald-300 transition focus-ring"
+          className="mt-2.5 w-full inline-flex items-center justify-center gap-2 mono text-[13px] px-4 py-1.5 bg-emerald-400 text-neutral-950 rounded-md hover:bg-emerald-300 transition focus-ring"
         >
           <span aria-hidden>☕</span> buy me a coffee
         </a>
 
-        <div className="mt-2.5 flex items-center justify-center gap-3 mono text-[11px] text-neutral-400">
+        <div className="mt-2 flex items-center justify-center gap-3 mono text-[11px] text-neutral-400">
           {!authed && (
             <>
               <button

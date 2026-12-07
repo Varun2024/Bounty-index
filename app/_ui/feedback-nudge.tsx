@@ -86,12 +86,12 @@ export function FeedbackNudge({ settings }: { settings: FeedbackNudgeConfig }) {
     <div
       role="region"
       aria-label="Send feedback"
-      className={`fixed right-4 z-30 w-[min(21rem,calc(100vw-2rem))] transition-all duration-200 ease-out ${
+      className={`fixed right-4 z-30 w-[min(18.5rem,calc(100vw-2rem))] transition-all duration-200 ease-out ${
         shown ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0'
       }`}
       style={{ top: 'calc(3.5rem + env(safe-area-inset-top) + 0.75rem)' }}
     >
-      <div className="rounded-xl border border-neutral-800 bg-background shadow-[0_20px_60px_-16px_rgba(0,0,0,0.8)] p-4">
+      <div className="rounded-xl border border-neutral-800 bg-background shadow-[0_20px_60px_-16px_rgba(0,0,0,0.8)] p-3.5">
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm font-medium text-neutral-100">Something off?</p>
           <button
@@ -106,7 +106,7 @@ export function FeedbackNudge({ settings }: { settings: FeedbackNudgeConfig }) {
           </button>
         </div>
 
-        <p className="mt-1.5 text-sm text-neutral-400 leading-relaxed">
+        <p className="mt-1 text-[13px] text-neutral-400 leading-relaxed">
           Something slow, broken, or missing? Send me a note, I read every one. A quick GitHub
           sign-in lets me reply and keeps the spam out.
         </p>
@@ -114,7 +114,7 @@ export function FeedbackNudge({ settings }: { settings: FeedbackNudgeConfig }) {
         <button
           type="button"
           onClick={openFeedback}
-          className="mt-3 w-full inline-flex items-center justify-center gap-2 mono text-sm px-4 py-2 cta rounded-md focus-ring"
+          className="mt-2.5 w-full inline-flex items-center justify-center gap-2 mono text-[13px] px-4 py-1.5 cta rounded-md focus-ring"
         >
           send feedback
         </button>

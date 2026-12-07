@@ -22,14 +22,14 @@ interface NavGroup {
 // not just that it exists. Routes are all real pages (R-24).
 const GROUPS: NavGroup[] = [
   {
-    id: 'explore',
-    label: 'Explore',
+    id: 'discover',
+    label: 'Discover',
     items: [
       { href: '/scope-lookup', label: 'Scope lookup', desc: 'Paste a domain, see which programs cover it' },
-      { href: '/whats-new', label: "What's new", desc: 'Scope and reward changes across every program' },
-      { href: '/reward-changes', label: 'Reward changes', desc: 'Payouts going up and down over time' },
       { href: '/payouts', label: 'Real payouts', desc: 'What programs actually pay, from disclosed reports' },
       { href: '/feed', label: 'New programs', desc: 'Programs added in the last two weeks' },
+      { href: '/whats-new', label: "What's new", desc: 'Scope and reward changes across every program' },
+      { href: '/reward-changes', label: 'Reward changes', desc: 'Payouts going up and down over time' },
     ],
   },
   {
@@ -43,8 +43,8 @@ const GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: 'tools',
-    label: 'Tools',
+    id: 'learn',
+    label: 'Learn',
     items: [
       { href: '/how-scored', label: 'Hunt score', desc: 'How the 0 to 100 sort signal is built' },
       { href: '/how-it-works', label: 'How it works', desc: 'Where the data comes from, and how often' },
@@ -94,7 +94,15 @@ export function SiteNav() {
   const pathname = usePathname();
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Mobile groups are a single-open accordion so the panel stays scannable instead of
+  // dumping all ~11 links at once.
+  const [openMobileGroup, setOpenMobileGroup] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const closeMobile = () => {
+    setMobileOpen(false);
+    setOpenMobileGroup(null);
+  };
 
   // Menus close via each item's onClick and via outside-click below; no route-change
   // effect needed (and setState-in-effect is a lint error).
@@ -106,12 +114,14 @@ export function SiteNav() {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpenGroup(null);
         setMobileOpen(false);
+        setOpenMobileGroup(null);
       }
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         setOpenGroup(null);
         setMobileOpen(false);
+        setOpenMobileGroup(null);
       }
     }
     document.addEventListener('pointerdown', onPointer);
@@ -190,7 +200,7 @@ export function SiteNav() {
         aria-haspopup="true"
         aria-expanded={mobileOpen}
         aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-        onClick={() => setMobileOpen((v) => !v)}
+        onClick={() => (mobileOpen ? closeMobile() : setMobileOpen(true))}
         className="lg:hidden inline-flex items-center justify-center w-10 h-10 -mr-1 rounded-md text-neutral-300 hover:text-neutral-100 hover:bg-neutral-900 transition focus-ring"
       >
         <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
@@ -199,26 +209,52 @@ export function SiteNav() {
       </button>
 
       {mobileOpen && (
-        <div className="lg:hidden fixed left-0 right-0 top-14 z-30 max-h-[calc(100vh-3.5rem)] overflow-y-auto border-b border-neutral-900 bg-background/98 backdrop-blur-md px-4 py-4">
+        <div className="lg:hidden fixed left-0 right-0 top-14 z-30 max-h-[calc(100vh-3.5rem)] overflow-y-auto border-b border-neutral-900 bg-background px-3 py-3 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.8)]">
           <Link
             href="/programs"
-            onClick={() => setMobileOpen(false)}
-            className="block rounded-md px-3 py-2.5 text-sm text-neutral-100 hover:bg-neutral-900 transition focus-ring"
+            onClick={closeMobile}
+            className={`block rounded-md px-3 py-3 text-sm font-medium transition focus-ring ${
+              programsActive ? 'text-neutral-100 bg-neutral-900' : 'text-neutral-100 hover:bg-neutral-900'
+            }`}
           >
             Programs
           </Link>
-          {GROUPS.map((g) => (
-            <div key={g.id} className="mt-4 first:mt-2">
-              <p className="mono text-[11px] uppercase tracking-widest text-neutral-400 px-3 mb-1">{g.label}</p>
-              {g.items.map((item) => (
-                <ItemLink key={item.href} item={item} onNavigate={() => setMobileOpen(false)} />
-              ))}
-            </div>
-          ))}
+
+          {/* Single-open accordion: dividers + a caret per group so the panel reads as a short
+              list of sections, not one long scroll of every link. */}
+          <div className="mt-1.5 border-t border-neutral-900">
+            {GROUPS.map((g) => {
+              const open = openMobileGroup === g.id;
+              return (
+                <div key={g.id} className="border-b border-neutral-900">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={`mnav-${g.id}`}
+                    onClick={() => setOpenMobileGroup(open ? null : g.id)}
+                    className="w-full flex items-center justify-between px-3 py-3.5 rounded-md transition focus-ring hover:bg-neutral-900/60"
+                  >
+                    <span className={`text-sm ${groupActive(g) ? 'text-neutral-100' : 'text-neutral-200'}`}>{g.label}</span>
+                    <span className="text-neutral-400">
+                      <Caret open={open} />
+                    </span>
+                  </button>
+                  {open && (
+                    <div id={`mnav-${g.id}`} className="pb-2 pl-1.5">
+                      {g.items.map((item) => (
+                        <ItemLink key={item.href} item={item} onNavigate={closeMobile} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
           <Link
             href="/mcp"
-            onClick={() => setMobileOpen(false)}
-            className="mt-4 flex items-center justify-between rounded-md px-3 py-2.5 text-sm font-medium text-emerald-300 border border-emerald-400/30 bg-emerald-400/[0.06] hover:bg-emerald-400/[0.12] hover:text-emerald-200 transition focus-ring"
+            onClick={closeMobile}
+            className="mt-3 flex items-center justify-between rounded-md px-3 py-3 text-sm font-medium text-emerald-300 border border-emerald-400/30 bg-emerald-400/[0.06] hover:bg-emerald-400/[0.12] hover:text-emerald-200 transition focus-ring"
           >
             MCP server
             <span aria-hidden className="text-emerald-400/70">→</span>

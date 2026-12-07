@@ -74,13 +74,13 @@ export function FuzzWhisper() {
     <div
       role="status"
       aria-live="polite"
-      className={`fixed bottom-4 left-4 z-40 flex items-end gap-2 w-[min(20rem,calc(100vw-2rem))] transition-all duration-200 ease-out motion-reduce:transition-opacity ${
+      className={`fixed bottom-4 left-4 z-40 flex items-end gap-2 w-[min(17rem,calc(100vw-2rem))] transition-all duration-200 ease-out motion-reduce:transition-opacity ${
         shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 motion-reduce:translate-y-0'
       }`}
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <FuzzSvg mood="idle" sizeClass="w-14 h-14" className="shrink-0" label="Fuzz" />
-      <div className="relative flex-1 rounded-xl rounded-bl-sm border border-neutral-800 bg-background shadow-[0_18px_50px_-18px_rgba(0,0,0,0.85)] px-3.5 py-2.5">
+      <FuzzSvg mood="idle" sizeClass="w-12 h-12" className="shrink-0" label="Fuzz" />
+      <div className="relative flex-1 rounded-xl rounded-bl-sm border border-neutral-800 bg-background shadow-[0_18px_50px_-18px_rgba(0,0,0,0.85)] px-3 py-2">
         <button
           type="button"
           onClick={() => hide(randomGap())}
@@ -91,8 +91,8 @@ export function FuzzWhisper() {
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
-        <p className="mono text-[11px] uppercase tracking-widest text-emerald-400/90">Fuzz says</p>
-        <p className="mt-1 text-sm text-neutral-200 leading-snug pr-4">{line}</p>
+        <p className="mono text-[10px] uppercase tracking-widest text-emerald-400/90">Fuzz says</p>
+        <p className="mt-0.5 text-[13px] text-neutral-200 leading-snug pr-4">{line}</p>
       </div>
     </div>
   );
