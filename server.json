@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Varun2024/bounty-index",
+  "title": "bounty.index",
+  "description": "Searchable index of public bug bounty programs, scopes, and payouts across every major platform.",
+  "repository": {
+    "url": "https://github.com/Varun2024/Bounty-index",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://bountyindex.in/api/mcp/v2"
+    }
+  ]
+}

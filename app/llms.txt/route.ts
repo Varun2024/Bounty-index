@@ -44,6 +44,7 @@ Each page answers a common query with a live count, a ranked list, and an FAQ:
 
 ## Data access for agents
 - MCP endpoint: ${SITE_URL}/api/mcp/v2, a Model Context Protocol server (Streamable HTTP) with 14 tools, 3 prompts, and a stats resource for querying programs, scope, payouts, and changes directly
+- MCP server card (auto-discovery): ${SITE_URL}/.well-known/mcp.json
 - REST export (CSV): ${SITE_URL}/api/export/programs?format=csv
 - REST export (JSON): ${SITE_URL}/api/export/programs?format=json
 
