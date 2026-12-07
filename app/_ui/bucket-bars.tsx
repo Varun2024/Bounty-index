@@ -1,6 +1,14 @@
-import { scaleBand, scaleLinear } from '@visx/scale';
-import { Bar } from '@visx/shape';
+'use client';
+
+import { Bar, BarChart, Cell, LabelList, XAxis, YAxis } from 'recharts';
 import { CHART } from './chart';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  usePrefersReducedMotion,
+  type ChartConfig,
+} from './chart-kit';
 
 export interface BucketBar {
   label: string;
@@ -15,78 +23,121 @@ interface BucketBarsProps {
   heightClass?: string; // retained for call-site compatibility; height now follows the aspect ratio
 }
 
-// House distribution chart, built on visx scales. Designed, not decorative: every non-zero band is
-// directly value-labelled (counts in tabular mono), the median band is the one emerald-and-gradient
-// mark while the rest sit in a solid recessive tint (no washed translucency), and empty bands keep a
-// baseline stub so "zero" reads as zero, not missing. Fixed viewBox scaled with `meet`, so the SVG
-// text stays crisp and circles/curves aren't distorted. Server-rendered; native <title> hover.
-const W = 480;
-const H = 132;
-const M = { top: 20, bottom: 18 };
-const PLOT_H = H - M.top - M.bottom;
+// House distribution chart on Recharts (shadcn chart kit). Designed, not decorative: the median band
+// is the single full-accent mark while the rest sit in a solid recessive tint, every non-zero band is
+// value-labelled in tabular mono, and empty bands keep a baseline stub (minPointSize) so "zero" reads
+// as zero, not missing. Hovering any band reveals its exact count. Colors come through --color-* vars
+// so the chart recolors for light mode with no prop juggling.
+//
+// Fills flow through CSS custom properties, never a raw `fill="color-mix(...)"` attribute: the
+// color-mix lives in the property (valid there) and the bar references it with var(), which does
+// resolve in a fill attribute.
+const CONTEXT_FILL = 'color-mix(in srgb, var(--ck-accent, #34d399) 34%, var(--ck-ring, #0a0a0b))';
 
-// Solid recessive fill for context bars: the accent mixed down into the surface, so it reads as a
-// real tint on both the white and the near-black chart surface (not a see-through overlay).
-const CONTEXT_FILL = 'color-mix(in srgb, var(--ck-accent) 34%, var(--ck-ring))';
+const config: ChartConfig = {
+  median: { color: CHART.accent },
+  context: { color: CONTEXT_FILL },
+  empty: { color: CHART.zero },
+};
 
 export function BucketBars({ bars, ariaLabel, unit = '' }: BucketBarsProps) {
-  const peak = Math.max(1, ...bars.map((b) => b.value));
-  const x = scaleBand({ domain: bars.map((b) => b.label), range: [0, W], paddingInner: 0.34 });
-  const y = scaleLinear({ domain: [0, peak], range: [PLOT_H, 0] });
-  const bw = x.bandwidth();
-  const baseline = M.top + PLOT_H;
+  const reduced = usePrefersReducedMotion();
 
   return (
     <figure className="m-0">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={ariaLabel}>
-        <defs>
-          {/* Median band: full at the tip, softening toward the baseline. */}
-          <linearGradient id="bucketAccent" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" style={{ stopColor: CHART.accent, stopOpacity: 1 }} />
-            <stop offset="100%" style={{ stopColor: CHART.accent, stopOpacity: 0.65 }} />
-          </linearGradient>
-        </defs>
-
-        <line x1={0} y1={baseline} x2={W} y2={baseline} style={{ stroke: CHART.baseline }} strokeWidth={1} />
-
-        {bars.map((b) => {
-          const bx = x(b.label) ?? 0;
-          const cx = bx + bw / 2;
-          const isZero = b.value === 0;
-          const h = isZero ? 3 : Math.max(4, PLOT_H - (y(b.value) ?? 0));
-          const by = baseline - h;
-          const fill = isZero ? CHART.zero : b.highlight ? 'url(#bucketAccent)' : CONTEXT_FILL;
-          return (
-            <g key={b.label}>
-              <Bar x={bx} y={by} width={bw} height={h} rx={3} style={{ fill }}>
-                <title>{`${b.label}: ${b.value.toLocaleString()}${unit ? ` ${unit}` : ''}${b.highlight ? ' · median here' : ''}`}</title>
-              </Bar>
-              {!isZero && (
-                <text
-                  x={cx}
-                  y={by - 6}
-                  textAnchor="middle"
-                  fontSize={12}
-                  className="mono"
-                  style={{ fill: b.highlight ? CHART.accent : CHART.axis, fontVariantNumeric: 'tabular-nums' }}
-                >
-                  {b.value.toLocaleString()}
-                </text>
-              )}
-              <text
-                x={cx}
-                y={baseline + 13}
-                textAnchor="middle"
-                fontSize={10.5}
-                className="mono"
-                style={{ fill: b.highlight ? CHART.accent : CHART.axis }}
-              >
-                {b.label}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+      <ChartContainer
+        config={config}
+        className="aspect-[480/118] w-full"
+        role="img"
+        aria-label={ariaLabel}
+      >
+        <BarChart data={bars} margin={{ top: 20, right: 4, bottom: 0, left: 4 }} barCategoryGap="34%">
+          <XAxis
+            dataKey="label"
+            tickLine={false}
+            axisLine={{ stroke: CHART.baseline }}
+            tickMargin={8}
+            tick={<BandTick bars={bars} />}
+            interval={0}
+          />
+          <YAxis hide domain={[0, 'dataMax']} />
+          <ChartTooltip
+            cursor={false}
+            content={
+              <ChartTooltipContent
+                hideIndicator
+                labelKey="label"
+                formatter={(value) => (
+                  <span className="mono text-xs text-neutral-200 tabular-nums">
+                    {Number(value).toLocaleString()}
+                    {unit ? ` ${unit}` : ''}
+                  </span>
+                )}
+              />
+            }
+          />
+          <Bar dataKey="value" radius={[3, 3, 0, 0]} minPointSize={3} isAnimationActive={!reduced}>
+            {bars.map((b) => (
+              <Cell
+                key={b.label}
+                fill={b.value === 0 ? 'var(--color-empty)' : b.highlight ? 'var(--color-median)' : 'var(--color-context)'}
+              />
+            ))}
+            <LabelList dataKey="value" content={<ValueLabel bars={bars} />} />
+          </Bar>
+        </BarChart>
+      </ChartContainer>
     </figure>
+  );
+}
+
+// Tick that colors the median band's label with the accent so the focal band reads before you parse
+// the bars. Recharts hands us the band value + x/y; index into `bars` for the highlight flag.
+interface TickProps {
+  x?: number;
+  y?: number;
+  payload?: { value: string; index: number };
+  bars: BucketBar[];
+}
+function BandTick({ x = 0, y = 0, payload, bars }: TickProps) {
+  const bar = payload ? bars[payload.index] : undefined;
+  return (
+    <text
+      x={x}
+      y={y}
+      dy={10}
+      textAnchor="middle"
+      fontSize={10.5}
+      className="mono"
+      style={{ fill: bar?.highlight ? CHART.accent : CHART.axis }}
+    >
+      {payload?.value}
+    </text>
+  );
+}
+
+// Value label above each non-zero bar, emerald on the median band, in tabular mono.
+interface LabelProps {
+  x?: number;
+  y?: number;
+  width?: number;
+  value?: number;
+  index?: number;
+  bars: BucketBar[];
+}
+function ValueLabel({ x = 0, y = 0, width = 0, value, index = 0, bars }: LabelProps) {
+  if (!value) return null;
+  const bar = bars[index];
+  return (
+    <text
+      x={x + width / 2}
+      y={y - 6}
+      textAnchor="middle"
+      fontSize={12}
+      className="mono"
+      style={{ fill: bar?.highlight ? CHART.accent : CHART.axis, fontVariantNumeric: 'tabular-nums' }}
+    >
+      {value.toLocaleString()}
+    </text>
   );
 }

@@ -1,26 +1,25 @@
-import type { ProgramSnapshot } from '@/lib/db/queries';
-import { diffSnapshots } from '@/lib/snapshots';
-import { CHART, CHART_STATUS } from '@/app/_ui/chart';
-import { scaleTime, scaleLinear } from '@visx/scale';
-import { LinePath, AreaClosed } from '@visx/shape';
-import { curveMonotoneX } from '@visx/curve';
-import { Group } from '@visx/group';
+'use client';
 
-interface LifecycleChartProps {
-  snapshots: ProgramSnapshot[]; // chronological, oldest → newest
+import { Area, ComposedChart, Line, XAxis, YAxis } from 'recharts';
+import { CHART, CHART_STATUS } from '@/app/_ui/chart';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, usePrefersReducedMotion, type ChartConfig } from '@/app/_ui/chart-kit';
+
+// Snapshot-event kinds. Classified server-side (timeline.tsx, which has the diff logic); this chart
+// only renders. Exported as a type so the server classifier stays in step with the fills below.
+export type EventKind = 'first' | 'add' | 'remove' | 'both' | 'reward' | 'quiet';
+
+export interface LifecyclePoint {
+  date: string; // ISO yyyy-mm-dd
+  count: number;
+  kind: EventKind;
 }
 
-// Coordinate space. The SVG scales to its container width (preserveAspectRatio meet) so circles stay
-// round and the curve keeps its shape — no client-side measuring, still server-rendered.
-const W = 900;
-const H = 160;
-const M = { top: 16, right: 16, bottom: 30, left: 34 };
-const X_MAX = W - M.left - M.right;
-const Y_MAX = H - M.top - M.bottom;
-
-const DAY_MS = 24 * 3600 * 1000;
-
-type EventKind = 'first' | 'add' | 'remove' | 'both' | 'reward' | 'quiet';
+interface LifecycleChartProps {
+  points: LifecyclePoint[];
+  durationDays: number;
+  peak: number;
+  yTop: number;
+}
 
 // Point fill per event kind, from the shared chart vocabulary: accent for scope added, warn for
 // removed, info when the payout amount shifted, muted axis-grey for the baseline snapshot, zero-grey
@@ -33,122 +32,6 @@ const KIND_FILL: Record<EventKind, string> = {
   reward: CHART_STATUS.info,
   quiet: CHART.zero,
 };
-
-function classifyEvent(i: number, snapshots: ProgramSnapshot[]): EventKind {
-  if (i === 0) return 'first';
-  const diff = diffSnapshots(snapshots[i - 1].payload, snapshots[i].payload);
-  if (!diff) return 'quiet';
-  const added = diff.added.length > 0;
-  const removed = diff.removed.length > 0;
-  if (added && removed) return 'both';
-  if (added) return 'add';
-  if (removed) return 'remove';
-  if (diff.rewardDelta) return 'reward';
-  return 'quiet';
-}
-
-export function LifecycleChart({ snapshots }: LifecycleChartProps) {
-  const firstMs = snapshots[0].capturedAt.getTime();
-  const lastMs = snapshots[snapshots.length - 1].capturedAt.getTime();
-  const maxCount = Math.max(...snapshots.map((s) => s.payload.inScopeCount), 1);
-  const yTop = Math.ceil(maxCount * 1.15);
-
-  const xScale = scaleTime({
-    domain: [new Date(firstMs), new Date(lastMs > firstMs ? lastMs : firstMs + 1)],
-    range: [0, X_MAX],
-  });
-  const yScale = scaleLinear({ domain: [0, yTop], range: [Y_MAX, 0] });
-
-  const points = snapshots.map((s, i) => ({
-    date: s.capturedAt,
-    count: s.payload.inScopeCount,
-    kind: classifyEvent(i, snapshots),
-  }));
-
-  const startLabel = snapshots[0].capturedAt.toISOString().slice(0, 10);
-  const endLabel = snapshots[snapshots.length - 1].capturedAt.toISOString().slice(0, 10);
-  const durationDays = Math.max(1, Math.round((lastMs - firstMs) / DAY_MS));
-
-  const axisLabel = { fontFamily: 'ui-monospace, monospace', fill: CHART.axis } as const;
-
-  return (
-    <div className="mb-4 border border-neutral-800 rounded-lg bg-neutral-950/40 p-3">
-      <div className="flex items-baseline justify-between mb-1.5 px-1">
-        <span className="mono text-[11px] uppercase tracking-widest text-neutral-400">
-          in-scope over <span className="text-neutral-300 tabular-nums">{durationDays}d</span>
-        </span>
-        <span className="mono text-[11px] uppercase tracking-widest text-neutral-400 tabular-nums">
-          peak <span className="text-neutral-300">{maxCount}</span>
-        </span>
-      </div>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="w-full h-auto"
-        role="img"
-        aria-label={`In-scope asset count over ${durationDays} days, ${points.length} snapshots`}
-      >
-        <defs>
-          {/* Area gradient: emerald near the line, fading to nothing at the baseline. */}
-          <linearGradient id="lifecycleArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" style={{ stopColor: CHART.accent, stopOpacity: 0.28 }} />
-            <stop offset="100%" style={{ stopColor: CHART.accent, stopOpacity: 0 }} />
-          </linearGradient>
-        </defs>
-        <Group left={M.left} top={M.top}>
-          {/* baseline + y ticks */}
-          <line x1={0} y1={Y_MAX} x2={X_MAX} y2={Y_MAX} style={{ stroke: CHART.baseline }} strokeWidth={1} />
-          <text x={-6} y={4} fontSize={9} textAnchor="end" style={axisLabel}>{yTop}</text>
-          <text x={-6} y={Y_MAX + 3} fontSize={9} textAnchor="end" style={axisLabel}>0</text>
-
-          {/* smooth area + line */}
-          <AreaClosed
-            data={points}
-            x={(d) => xScale(d.date) ?? 0}
-            y={(d) => yScale(d.count) ?? 0}
-            yScale={yScale}
-            curve={curveMonotoneX}
-            fill="url(#lifecycleArea)"
-          />
-          <LinePath
-            data={points}
-            x={(d) => xScale(d.date) ?? 0}
-            y={(d) => yScale(d.count) ?? 0}
-            curve={curveMonotoneX}
-            fill="none"
-            strokeWidth={2}
-            style={{ stroke: CHART.accent }}
-          />
-
-          {/* event points */}
-          {points.map((p, i) => (
-            <circle
-              key={i}
-              cx={xScale(p.date) ?? 0}
-              cy={yScale(p.count) ?? 0}
-              r={p.kind === 'first' || p.kind === 'quiet' ? 2.6 : 3.4}
-              strokeWidth={1.5}
-              style={{ fill: KIND_FILL[p.kind], stroke: CHART.ring }}
-            >
-              <title>
-                {p.date.toISOString().slice(0, 10)} · {p.count} in-scope · {labelFor(p.kind)}
-              </title>
-            </circle>
-          ))}
-
-          {/* x labels */}
-          <text x={0} y={Y_MAX + 20} fontSize={10} style={axisLabel}>{startLabel}</text>
-          <text x={X_MAX} y={Y_MAX + 20} fontSize={10} textAnchor="end" style={axisLabel}>{endLabel}</text>
-        </Group>
-      </svg>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 px-1 mono text-[11px] text-neutral-400">
-        <LegendDot color={KIND_FILL.first} label="first indexed" />
-        <LegendDot color={KIND_FILL.add} label="scope added" />
-        <LegendDot color={KIND_FILL.remove} label="scope removed" />
-        <LegendDot color={KIND_FILL.reward} label="reward change" />
-      </div>
-    </div>
-  );
-}
 
 function labelFor(kind: EventKind): string {
   switch (kind) {
@@ -165,6 +48,113 @@ function labelFor(kind: EventKind): string {
     case 'quiet':
       return 'metadata change';
   }
+}
+
+const config: ChartConfig = { count: { label: 'in-scope', color: CHART.accent } };
+
+// In-scope asset count over time (shadcn chart kit / Recharts): a smooth accent area + line, with
+// each snapshot a dot colored by what changed then. Hovering a point shows the date, the count, and
+// the event. Server-rendered SVG before; now a thin client chart fed precomputed points so the diff
+// logic stays on the server.
+export function LifecycleChart({ points, durationDays, peak, yTop }: LifecycleChartProps) {
+  const reduced = usePrefersReducedMotion();
+  const startLabel = points[0]?.date ?? '';
+  const endLabel = points[points.length - 1]?.date ?? '';
+
+  return (
+    <div className="mb-4 border border-neutral-800 rounded-lg bg-neutral-950/40 p-3">
+      <div className="flex items-baseline justify-between mb-1.5 px-1">
+        <span className="mono text-[11px] uppercase tracking-widest text-neutral-400">
+          in-scope over <span className="text-neutral-300 tabular-nums">{durationDays}d</span>
+        </span>
+        <span className="mono text-[11px] uppercase tracking-widest text-neutral-400 tabular-nums">
+          peak <span className="text-neutral-300">{peak}</span>
+        </span>
+      </div>
+      <ChartContainer
+        config={config}
+        className="aspect-[900/160] w-full"
+        role="img"
+        aria-label={`In-scope asset count over ${durationDays} days, ${points.length} snapshots`}
+      >
+        <ComposedChart data={points} margin={{ top: 8, right: 8, bottom: 4, left: 0 }}>
+          <defs>
+            <linearGradient id="lifecycleArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={CHART.accent} stopOpacity={0.28} />
+              <stop offset="100%" stopColor={CHART.accent} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <XAxis
+            dataKey="date"
+            ticks={[startLabel, endLabel]}
+            tickLine={false}
+            axisLine={{ stroke: CHART.baseline }}
+            tickMargin={8}
+            tick={{ fontSize: 10, fill: CHART.axis, fontFamily: 'ui-monospace, monospace' }}
+            interval="preserveStartEnd"
+          />
+          <YAxis
+            domain={[0, yTop]}
+            ticks={[0, yTop]}
+            width={24}
+            tickLine={false}
+            axisLine={false}
+            tick={{ fontSize: 9, fill: CHART.axis, fontFamily: 'ui-monospace, monospace' }}
+          />
+          <ChartTooltip
+            cursor={{ stroke: CHART.baseline }}
+            content={
+              <ChartTooltipContent
+                labelKey="date"
+                formatter={(value, _name, item) => (
+                  <span className="mono text-xs text-neutral-200">
+                    <span className="tabular-nums text-neutral-100">{Number(value)}</span> in-scope ·{' '}
+                    {labelFor((item?.payload?.kind as EventKind) ?? 'quiet')}
+                  </span>
+                )}
+              />
+            }
+          />
+          <Area
+            type="monotone"
+            dataKey="count"
+            stroke="none"
+            fill="url(#lifecycleArea)"
+            isAnimationActive={!reduced}
+          />
+          <Line
+            type="monotone"
+            dataKey="count"
+            stroke={CHART.accent}
+            strokeWidth={2}
+            isAnimationActive={!reduced}
+            dot={<EventDot />}
+            activeDot={{ r: 4, stroke: CHART.ring, strokeWidth: 1.5 }}
+          />
+        </ComposedChart>
+      </ChartContainer>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 px-1 mono text-[11px] text-neutral-400">
+        <LegendDot color={KIND_FILL.first} label="first indexed" />
+        <LegendDot color={KIND_FILL.add} label="scope added" />
+        <LegendDot color={KIND_FILL.remove} label="scope removed" />
+        <LegendDot color={KIND_FILL.reward} label="reward change" />
+      </div>
+    </div>
+  );
+}
+
+// Per-snapshot dot, colored by the event kind, ringed in the surface color so overlapping points stay
+// separable. Recharts passes cx/cy and the datum as payload.
+interface DotProps {
+  cx?: number;
+  cy?: number;
+  payload?: LifecyclePoint;
+}
+function EventDot({ cx, cy, payload }: DotProps) {
+  if (cx == null || cy == null || !payload) return null;
+  const kind = payload.kind;
+  const r = kind === 'first' || kind === 'quiet' ? 2.6 : 3.4;
+  return <circle cx={cx} cy={cy} r={r} strokeWidth={1.5} style={{ fill: KIND_FILL[kind], stroke: CHART.ring }} />;
 }
 
 function LegendDot({ color, label }: { color: string; label: string }) {

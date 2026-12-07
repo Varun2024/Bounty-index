@@ -2,11 +2,42 @@ import type { ProgramSnapshot, SnapshotPayloadShape } from '@/lib/db/queries';
 import { diffSnapshots, isEmptyDiff } from '@/lib/snapshots';
 import { formatBounty, relativeTime } from '@/lib/format';
 import { SectionHeading } from '@/app/_ui/section-heading';
-import { LifecycleChart } from './lifecycle-chart';
+import { LifecycleChart, type EventKind } from './lifecycle-chart';
 
 interface ProgramTimelineProps {
   snapshots: ProgramSnapshot[];
   currency: string;
+}
+
+const DAY_MS = 24 * 3600 * 1000;
+
+// Classify each snapshot against its predecessor, so the client chart only renders. Kept here next to
+// the other diff-driven logic (the chart is a 'use client' module and must not pull the diff code).
+function classifyEvent(i: number, snapshots: ProgramSnapshot[]): EventKind {
+  if (i === 0) return 'first';
+  const diff = diffSnapshots(snapshots[i - 1].payload, snapshots[i].payload);
+  if (!diff) return 'quiet';
+  const added = diff.added.length > 0;
+  const removed = diff.removed.length > 0;
+  if (added && removed) return 'both';
+  if (added) return 'add';
+  if (removed) return 'remove';
+  if (diff.rewardDelta) return 'reward';
+  return 'quiet';
+}
+
+function buildLifecycle(snapshots: ProgramSnapshot[]) {
+  const firstMs = snapshots[0].capturedAt.getTime();
+  const lastMs = snapshots[snapshots.length - 1].capturedAt.getTime();
+  const peak = Math.max(...snapshots.map((s) => s.payload.inScopeCount), 1);
+  const yTop = Math.ceil(peak * 1.15);
+  const durationDays = Math.max(1, Math.round((lastMs - firstMs) / DAY_MS));
+  const points = snapshots.map((s, i) => ({
+    date: s.capturedAt.toISOString().slice(0, 10),
+    count: s.payload.inScopeCount,
+    kind: classifyEvent(i, snapshots),
+  }));
+  return { points, durationDays, peak, yTop };
 }
 
 export function ProgramTimeline({ snapshots, currency }: ProgramTimelineProps) {
@@ -33,7 +64,7 @@ export function ProgramTimeline({ snapshots, currency }: ProgramTimelineProps) {
           {meaningfulChanges.length} event{meaningfulChanges.length === 1 ? '' : 's'}
         </span>
       </SectionHeading>
-      {snapshots.length >= 2 && <LifecycleChart snapshots={snapshots} />}
+      {snapshots.length >= 2 && <LifecycleChart {...buildLifecycle(snapshots)} />}
       <ol className="border border-neutral-900 rounded-lg overflow-hidden bg-neutral-950/40">
         {meaningfulChanges.map((e, i) => (
           <li key={e.capturedAt.toISOString()} className={i === meaningfulChanges.length - 1 ? '' : 'border-b border-neutral-900'}>
