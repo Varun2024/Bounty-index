@@ -21,7 +21,7 @@ export function Signals({ changes, trending, dist, platforms }: SignalsProps) {
   if (!hasPulse && !hasPayouts && !hasCoverage) return null;
 
   return (
-    <section className="max-w-[1200px] mx-auto px-6 py-20 md:py-28">
+    <section className="max-w-[1440px] mx-auto px-6 py-20 md:py-28">
       {/* Mirror of the Comparison intro: illustration sits on the LEFT here so neighbouring
           sections don't share one layout. */}
       <div className="mb-12 grid gap-10 lg:grid-cols-2 lg:gap-16 lg:items-center">

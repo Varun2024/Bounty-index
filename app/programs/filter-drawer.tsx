@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { FilterIcon } from '@/app/_ui/icons';
 
@@ -58,13 +59,29 @@ export function FilterDrawer({ children, activeCount }: FilterDrawerProps) {
                 <span className="mono text-[11px] uppercase tracking-widest text-neutral-400 inline-flex items-center gap-2">
                   <FilterIcon size={12} />
                   Filters
+                  {activeCount > 0 && (
+                    <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-400/15 text-emerald-300 tabular-nums text-[10px]">
+                      {activeCount}
+                    </span>
+                  )}
                 </span>
-                <button
-                  onClick={() => setOpen(false)}
-                  className="mono text-xs text-neutral-400 hover:text-neutral-200 transition px-2 py-1"
-                >
-                  done
-                </button>
+                <div className="inline-flex items-center gap-3">
+                  {activeCount > 0 && (
+                    <Link
+                      href="/programs"
+                      onClick={() => setOpen(false)}
+                      className="focus-ring rounded mono text-[11px] uppercase tracking-widest text-neutral-400 hover:text-amber-300 transition"
+                    >
+                      clear all
+                    </Link>
+                  )}
+                  <button
+                    onClick={() => setOpen(false)}
+                    className="mono text-xs text-neutral-400 hover:text-neutral-200 transition px-2 py-1"
+                  >
+                    done
+                  </button>
+                </div>
               </div>
               <div className="overflow-y-auto p-5">{children}</div>
             </div>

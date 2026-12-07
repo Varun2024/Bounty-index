@@ -31,7 +31,7 @@ export default async function StatsPage() {
 
   if (!s) {
     return (
-      <div className="max-w-[900px] mx-auto px-6 py-24">
+      <div className="max-w-[1440px] mx-auto px-6 py-24">
         <h1 className="text-3xl font-semibold text-neutral-100">Bug bounty statistics</h1>
         <p className="mt-4 text-neutral-400">Stats are temporarily unavailable. Try again shortly.</p>
       </div>
@@ -85,7 +85,7 @@ export default async function StatsPage() {
   ];
 
   return (
-    <div className="max-w-[900px] mx-auto px-6 py-16 md:py-24">
+    <div className="max-w-[1440px] mx-auto px-6 py-16 md:py-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(datasetLd(s)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqLd(faqs)) }} />
 

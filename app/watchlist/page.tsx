@@ -38,7 +38,7 @@ export default async function WatchlistPage({ searchParams }: PageProps) {
     : [];
 
   return (
-    <div className="max-w-[1100px] mx-auto px-6 py-10">
+    <div className="max-w-[1440px] mx-auto px-6 py-10">
       <WatchlistSync />
       <header className="mb-8">
         <p className="mono text-[11px] uppercase tracking-widest text-neutral-400 mb-2">Signals</p>

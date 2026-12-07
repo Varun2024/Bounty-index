@@ -26,7 +26,7 @@ export async function PresetView({ h1, intro, filters, fullFilterHref, answer, f
   const faqItems = faq ? faq(total) : [];
 
   return (
-    <div className="max-w-[1100px] mx-auto px-6 py-10 md:py-14">
+    <div className="max-w-[1440px] mx-auto px-6 py-10 md:py-14">
       <header className="mb-10">
         <p className="mono text-[11px] uppercase tracking-widest text-neutral-400 mb-3">Preset</p>
         <h1 className="text-3xl md:text-5xl font-semibold tracking-tight text-neutral-50 leading-tight">{h1}</h1>

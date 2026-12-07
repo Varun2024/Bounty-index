@@ -39,7 +39,7 @@ export default async function PayoutsPage() {
     report?.spanFrom && report?.spanTo ? `${monthYear(report.spanFrom)}–${monthYear(report.spanTo)}` : null;
 
   return (
-    <div className="max-w-[960px] mx-auto px-6 py-10">
+    <div className="max-w-[1440px] mx-auto px-6 py-10">
       <header className="border-b border-neutral-900 pb-6 reveal">
         <p className="mono text-[11px] uppercase tracking-widest text-neutral-400 mb-2">
           Data · disclosed HackerOne reports

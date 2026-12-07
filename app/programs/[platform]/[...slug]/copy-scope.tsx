@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from '@/app/_ui/toast';
 
 interface CopyScopeProps {
   identifiers: string[];
@@ -18,7 +19,8 @@ export function CopyScope({ identifiers }: CopyScopeProps) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      // Clipboard blocked (Safari private mode etc.) — silently no-op.
+      // Clipboard blocked (Safari private mode etc.): surface it instead of failing silently.
+      toast.error('Copy blocked. Select the list and copy manually.');
     }
   };
 

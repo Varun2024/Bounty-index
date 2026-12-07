@@ -168,7 +168,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const totalUsersPages = totalUsers != null ? Math.max(1, Math.ceil(totalUsers / USERS_PER_PAGE)) : null;
 
   return (
-    <div className="max-w-[1100px] mx-auto px-6 py-10 space-y-16">
+    <div className="max-w-[1440px] mx-auto px-6 py-10 space-y-16">
       <header className="border-b border-neutral-900 pb-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

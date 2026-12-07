@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback } from 'react';
 import { useSavedFilters } from '@/lib/saved-filters';
+import { toast } from '@/app/_ui/toast';
 
 // Builds a normalized query string of the *currently applied* filters, minus the pagination
 // pointer. Empty = no filters worth saving.
@@ -29,8 +30,9 @@ export function SavedFiltersSection() {
   const onSave = useCallback(async () => {
     if (!hasActiveFilters) return;
     const name = window.prompt('Name this filter set (up to 40 chars):', '');
-    if (!name) return;
+    if (!name || !name.trim()) return;
     await add(name, current);
+    toast.success('Filter saved');
   }, [add, current, hasActiveFilters]);
 
   // Server-render an empty shell to avoid hydration mismatch — content loads once hydrated.
@@ -51,13 +53,8 @@ export function SavedFiltersSection() {
 
       {filters.length === 0 ? (
         <p className="mono text-[11px] leading-relaxed text-neutral-400">
-          save the <span className="text-neutral-400">current filter combo</span> to jump back to it later.
-          {!isAuthed && (
-            <>
-              {' '}
-              signed-out saves stay <span className="text-neutral-400">on this device</span>.
-            </>
-          )}
+          Save the current filters to reuse later.
+          {!isAuthed && ' Signed-out saves stay on this device.'}
         </p>
       ) : (
         <ul className="space-y-1">
@@ -79,7 +76,10 @@ export function SavedFiltersSection() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => remove(f.id)}
+                  onClick={() => {
+                    remove(f.id);
+                    toast('Filter deleted');
+                  }}
                   aria-label={`Delete saved filter ${f.name}`}
                   title="delete"
                   className="focus-ring mono text-[11px] px-2 py-1.5 rounded border border-transparent text-neutral-700 hover:text-amber-300 hover:border-neutral-800 transition"

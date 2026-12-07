@@ -4,6 +4,7 @@ import Image from 'next/image';
 import './globals.css';
 import { Logo } from './_ui/logo';
 import { GlobalKeyboard } from './_ui/global-keyboard';
+import { Toaster } from './_ui/toast';
 import { CompareTray } from './_ui/compare-tray';
 import { PlatformLogo } from './_ui/platform-logo';
 import { UserMenu } from './_ui/user-menu';
@@ -140,7 +141,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         <SessionProvider>
         <Suspense fallback={null}><NavProgress /></Suspense>
         <header className="sticky top-0 z-20 backdrop-blur-md bg-background/80 border-b border-neutral-900" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-          <div className="max-w-[1400px] mx-auto px-4 md:px-6 h-14 flex items-center justify-between">
+          <div className="max-w-[1440px] mx-auto px-4 md:px-6 h-14 flex items-center justify-between">
             <Link href="/" className="mono text-sm tracking-tight flex items-center gap-2.5 group focus-ring rounded-md py-1 -my-1">
               <Logo size={22} className="text-neutral-400 group-hover:text-neutral-300 transition" />
               <span className="text-neutral-100 group-hover:text-emerald-400 transition">bounty.index</span>
@@ -162,6 +163,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         <AnnouncementStrip announcements={activeAnnouncements(config)} />
         <main id="main" className="flex-1">{children}</main>
         <GlobalKeyboard />
+        <Toaster />
         <ShortcutsHelp />
         <SupportNudge settings={config.supportNudge} />
         <FeedbackTab />
@@ -172,7 +174,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
 
         {/* Featured-on strip. Keeps badges out of the footer, breathes on all screen sizes. */}
         <section className="border-t border-neutral-900 bg-neutral-950/40">
-          <div className="max-w-[1400px] mx-auto px-6 py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div className="max-w-[1440px] mx-auto px-6 py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <p className="text-sm text-neutral-400 shrink-0">
               Featured on
             </p>
@@ -235,7 +237,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
             <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0b] via-[#0a0a0b]/70 to-[#0a0a0b]/10" />
           </div>
 
-          <div className="relative max-w-[1400px] mx-auto px-6 pt-20 pb-10">
+          <div className="relative max-w-[1440px] mx-auto px-6 pt-20 pb-10">
             {/* Lede: the name returns at size, with the real update channels (no fake newsletter). */}
             <div className="grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16 pb-14">
               <div>

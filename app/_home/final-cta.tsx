@@ -11,7 +11,7 @@ export function FinalCTA({ s }: FinalCTAProps) {
   return (
     <section className="border-t border-neutral-900 relative overflow-hidden">
       <SectionGlow position="62% 50%" />
-      <div className="relative max-w-[1200px] mx-auto px-6 py-20 md:py-28">
+      <div className="relative max-w-[1440px] mx-auto px-6 py-20 md:py-28">
         <div className="grid items-center gap-10 lg:gap-16 lg:grid-cols-[1.25fr_1fr]">
           {/* Copy column */}
           <div className="text-center lg:text-left order-last lg:order-first">

@@ -48,7 +48,7 @@ const STAGES: Stage[] = [
 
 export default function HowItWorksPage() {
   return (
-    <div className="max-w-[1200px] mx-auto px-6 py-16 md:py-24">
+    <div className="max-w-[1440px] mx-auto px-6 py-16 md:py-24">
       <header className="reveal">
         <p className="mono text-[11px] uppercase tracking-widest text-neutral-400 mb-3">Under the hood</p>
         <h1 className="text-4xl md:text-6xl font-semibold tracking-tight text-neutral-50 leading-[1.02]">

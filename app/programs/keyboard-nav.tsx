@@ -24,12 +24,7 @@ export function KeyboardNav() {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const inField = target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA';
-
-      if (e.key === '/' && !inField) {
-        e.preventDefault();
-        document.querySelector<HTMLInputElement>('input[type=search]')?.focus();
-        return;
-      }
+      // `/` is handled globally (GlobalKeyboard) — it focuses a search field or opens the palette.
       if (inField) return;
 
       if (e.key === 'j' || e.key === 'ArrowDown') {

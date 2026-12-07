@@ -89,7 +89,7 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
   }
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 md:px-6 py-6 md:py-10 grid grid-cols-1 md:grid-cols-[248px_1fr] gap-6 md:gap-10">
+    <div className="max-w-[1440px] mx-auto px-4 md:px-6 py-6 md:py-10 grid grid-cols-1 md:grid-cols-[248px_1fr] gap-6 md:gap-10">
       <FilterDrawer activeCount={countActive(filters)}>
         <FiltersRail platforms={PLATFORMS} assetTypes={ASSET_TYPES} filters={filters} />
       </FilterDrawer>
@@ -182,10 +182,10 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
                   <tr
                     key={p.id}
                     data-row-href={`/programs/${p.platform}/${p.slug}`}
-                    className="group border-b border-neutral-900 last:border-b-0 hover:bg-neutral-900/50 active:bg-neutral-900/60 data-[active=1]:bg-emerald-950/25 data-[active=1]:outline data-[active=1]:outline-1 data-[active=1]:-outline-offset-1 data-[active=1]:outline-emerald-400/40 transition relative"
+                    className="group border-b border-neutral-900 last:border-b-0 hover:bg-neutral-900/50 active:bg-emerald-950/40 active:outline active:outline-1 active:-outline-offset-1 active:outline-emerald-400/50 data-[active=1]:bg-emerald-950/25 data-[active=1]:outline data-[active=1]:outline-1 data-[active=1]:-outline-offset-1 data-[active=1]:outline-emerald-400/40 transition relative"
                   >
                     <td className="px-4 md:px-5 py-4 relative">
-                      <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-emerald-400 opacity-0 group-hover:opacity-100 transition" />
+                      <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-emerald-400 opacity-0 group-hover:opacity-100 group-active:opacity-100 transition" />
                       <Link href={`/programs/${p.platform}/${p.slug}`} className="block">
                         <div className="flex items-center gap-2">
                           <span className={`md:hidden shrink-0 w-1.5 h-1.5 rounded-full ${PLATFORM_META[p.platform]?.dot ?? 'bg-neutral-500'}`} />

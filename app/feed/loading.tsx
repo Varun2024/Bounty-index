@@ -4,7 +4,7 @@ export default function Loading() {
   return (
     <>
       <div className="route-bar" />
-      <div className="max-w-[1000px] mx-auto px-6 py-10">
+      <div className="max-w-[1440px] mx-auto px-6 py-10">
         <div className="flex items-end justify-between border-b border-neutral-900 pb-6">
           <div className="space-y-2">
             <Skeleton className="h-3 w-12" />

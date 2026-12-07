@@ -52,7 +52,7 @@ export default async function WhatsNewPage({ searchParams }: PageProps) {
   const windowLabel = hoursBack === 24 ? '24 hours' : hoursBack === 168 ? '7 days' : `${hoursBack}h`;
 
   return (
-    <div className="max-w-[1000px] mx-auto px-6 py-10">
+    <div className="max-w-[1440px] mx-auto px-6 py-10">
       <div className="flex items-end justify-between gap-4 border-b border-neutral-900 pb-6 reveal">
         <div className="min-w-0">
           <p className="mono text-[11px] uppercase tracking-widest text-neutral-400 mb-2">Changelog</p>

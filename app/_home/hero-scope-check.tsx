@@ -2,8 +2,9 @@
 
 import { useId, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
-import { formatBounty, platformLabel, PLATFORM_META } from '@/lib/format';
+import { formatBounty, PLATFORM_META } from '@/lib/format';
 import { checkScope, type HeroScopeResult, type HeroScopeMatch } from '@/app/actions/scope';
+import { useShake } from '@/app/_ui/use-shake';
 
 // The hero's primary input: a live "is it in scope?" check, the product's signature
 // move made touchable on the homepage. Paste a domain, get a verdict inline without
@@ -27,11 +28,13 @@ export function HeroScopeCheck({ programCount }: { programCount: string | null }
   const [lastChecked, setLastChecked] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
+  const { shaking, shake, clear } = useShake();
 
   function run(value: string) {
     const v = value.trim();
     if (!v) {
       setResult({ ok: false, error: 'empty' });
+      shake();
       return;
     }
     setLastChecked(v);
@@ -57,7 +60,10 @@ export function HeroScopeCheck({ programCount }: { programCount: string | null }
         aria-label="Check whether a domain is in scope"
       >
         <label htmlFor={inputId} className="sr-only">Domain, subdomain, or wildcard</label>
-        <div className="group flex items-center h-16 pl-5 pr-2 rounded-xl bg-neutral-950/70 border border-neutral-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.02)] focus-within:border-emerald-400/60 focus-within:shadow-[0_0_0_4px_rgba(52,211,153,0.08),inset_0_1px_0_rgba(255,255,255,0.02)] transition duration-200">
+        <div
+          className={`group flex items-center h-16 pl-5 pr-2 rounded-xl bg-neutral-950/70 border border-neutral-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.02)] focus-within:border-emerald-400/60 focus-within:shadow-[0_0_0_4px_rgba(52,211,153,0.08),inset_0_1px_0_rgba(255,255,255,0.02)] transition duration-200 ${shaking ? 'fb-shake' : ''}`}
+          onAnimationEnd={clear}
+        >
           <span className="shrink-0 mono text-base text-emerald-400/70 group-focus-within:text-emerald-300 transition select-none" aria-hidden>$</span>
           <input
             id={inputId}
@@ -67,6 +73,7 @@ export function HeroScopeCheck({ programCount }: { programCount: string | null }
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
+            aria-invalid={shaking}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="is a domain in scope? e.g. shopify.com"

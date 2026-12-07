@@ -509,3 +509,45 @@ html:not(.dark) .cta:hover {
   .soft-pulse, .caret::after, .draw-in { animation: none !important; }
   .cta-arrow:hover .arrow, .chip-pop:hover { transform: none; }
 }
+
+/* ============================================================
+   Feedback motion — action-appropriate micro-interactions.
+   Shape matches outcome: rejected = shake, click = press,
+   success = pop, change = bump. Portable copy + docs in the
+   global `feedback-motion` skill. Transform/opacity only.
+   ============================================================ */
+@keyframes fb-shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-5px); }
+  30% { transform: translateX(4px); }
+  45% { transform: translateX(-3px); }
+  60% { transform: translateX(2px); }
+  75% { transform: translateX(-1px); }
+}
+@keyframes fb-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes fb-bump {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+/* Rejected / invalid: a short "no" wobble. Pair with a message + aria-invalid. */
+.fb-shake { animation: fb-shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+/* Click received: instant tactile press (pure CSS, beats network lag). */
+.fb-press { transition: transform 110ms ease; }
+.fb-press:active { transform: scale(0.97); }
+/* Committed / success: a settle-pop on the element that changed. */
+.fb-pop { animation: fb-pop 0.26s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* Delta worth noticing: one-shot bump on a count/badge. */
+.fb-bump { animation: fb-bump 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the feedback, drop the movement. */
+  .fb-shake { animation: none; outline: 2px solid rgb(251 191 36 / 0.7); outline-offset: 2px; }
+  .fb-press { transition: filter 110ms ease; }
+  .fb-press:active { transform: none; filter: brightness(1.2); }
+  .fb-pop, .fb-bump { animation: none; }
+}

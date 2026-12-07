@@ -1,6 +1,7 @@
 'use client';
 
 import { useWatchlist } from '@/lib/watchlist';
+import { toast } from './toast';
 
 interface WatchButtonProps {
   programId: number;
@@ -12,7 +13,11 @@ export function WatchButton({ programId }: WatchButtonProps) {
 
   return (
     <button
-      onClick={() => toggle(programId)}
+      onClick={() => {
+        toggle(programId);
+        if (active) toast('Removed from watchlist');
+        else toast.success('Watching · daily change snapshots on');
+      }}
       disabled={!hydrated}
       title={active ? 'Stop watching, you can always come back' : 'Watch: we snapshot daily and tell you what changed. No email, promise.'}
       aria-pressed={active}

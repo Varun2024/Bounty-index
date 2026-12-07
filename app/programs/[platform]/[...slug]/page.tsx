@@ -205,7 +205,7 @@ export default async function ProgramDetailPage({ params }: PageProps) {
       />
       {/* Breadcrumb */}
       <div className="border-b border-neutral-900">
-        <div className="max-w-[1100px] mx-auto px-6 py-4 mono text-xs flex items-center gap-2">
+        <div className="max-w-[1440px] mx-auto px-6 py-4 mono text-xs flex items-center gap-2">
           <Link href="/programs" className="text-neutral-400 hover:text-neutral-300 transition">programs</Link>
           <span className="text-neutral-700">/</span>
           <Link href={`/platforms/${program.platform}`} className="text-neutral-400 hover:text-neutral-300 transition inline-flex items-center gap-1.5">
@@ -217,7 +217,7 @@ export default async function ProgramDetailPage({ params }: PageProps) {
         </div>
       </div>
 
-      <div className="max-w-[1100px] mx-auto px-6 py-10">
+      <div className="max-w-[1440px] mx-auto px-6 py-10">
         {/* Hero: identity on the left, a compact key-facts card + primary CTA on the right. */}
         <section className="border-b border-neutral-900 pb-8 reveal">
           <div className="grid lg:grid-cols-[1fr_300px] gap-6 lg:gap-10 items-start">

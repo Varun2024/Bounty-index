@@ -33,7 +33,7 @@ export function RestoredBanner({ id: BANNER_ID, enabled, title, message, hideAft
 
   return (
     <div className="border-b border-emerald-500/30 bg-emerald-500/[0.08] text-emerald-200">
-      <div className="max-w-[1400px] mx-auto px-4 md:px-6 py-2 text-xs md:text-sm flex items-center gap-2">
+      <div className="max-w-[1440px] mx-auto px-4 md:px-6 py-2 text-xs md:text-sm flex items-center gap-2">
         <span aria-hidden className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
         <span className="flex-1">
           <strong className="font-medium">{title}</strong>{' '}

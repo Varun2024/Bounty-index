@@ -67,7 +67,7 @@ export default async function PlatformLandingPage({ params }: PageProps) {
   const sharePct = s && s.programs > 0 ? Math.round((top.total / s.programs) * 100) : null;
 
   return (
-    <div className="max-w-[1100px] mx-auto px-6 py-10">
+    <div className="max-w-[1440px] mx-auto px-6 py-10">
       {/* CollectionPage + ItemList: declares this hub as a list of named programs for search/AI engines.
           Rendered only when we have the program list, numbers come from live counts. */}
       {allPrograms.length > 0 && (

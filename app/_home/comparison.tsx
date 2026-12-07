@@ -30,7 +30,7 @@ export function Comparison() {
   return (
     <section className="border-t border-neutral-900 bg-neutral-950/40 relative overflow-hidden">
       <SectionGlow position="82% 28%" />
-      <div className="relative max-w-[1200px] mx-auto px-6 py-20 md:py-28">
+      <div className="relative max-w-[1440px] mx-auto px-6 py-20 md:py-28">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16 lg:items-center">
           <div className="reveal">
             <SectionEyebrow n="02" label="Why this exists" />

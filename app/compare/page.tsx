@@ -34,7 +34,7 @@ export default async function ComparePage({ searchParams }: PageProps) {
   const programs = ids.length ? await getProgramsByIds(ids).catch(() => []) : [];
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 md:px-6 py-10">
+    <div className="max-w-[1440px] mx-auto px-4 md:px-6 py-10">
       <header className="mb-8">
         <p className="mono text-[11px] uppercase tracking-widest text-neutral-400 mb-2">Side by side</p>
         <h1 className="text-3xl font-semibold text-neutral-100 tracking-tight">Compare programs</h1>

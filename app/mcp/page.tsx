@@ -82,7 +82,7 @@ function SectionLabel({ children, count }: { children: React.ReactNode; count?: 
 
 export default function McpPage(): React.JSX.Element {
   return (
-    <div className="max-w-[1100px] mx-auto px-6 py-14">
+    <div className="max-w-[1440px] mx-auto px-6 py-14">
       {/* Masthead — pitch + specs left, Fuzz-on-the-wire illustration right */}
       <section className="grid gap-10 lg:grid-cols-2 lg:gap-16 lg:items-center border-b border-neutral-900 pb-12">
         <div>

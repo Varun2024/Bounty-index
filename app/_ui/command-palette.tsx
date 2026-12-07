@@ -75,6 +75,14 @@ export function CommandPalette() {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
+  // `/` on a page with no search field (e.g. /programs) opens the palette — it is the
+  // text-search surface now that the filter rail no longer carries its own input.
+  useEffect(() => {
+    const open = () => setOpen(true);
+    window.addEventListener('palette:open', open);
+    return () => window.removeEventListener('palette:open', open);
+  }, []);
+
   // Focus the input when it opens.
   useEffect(() => {
     if (open) inputRef.current?.focus();

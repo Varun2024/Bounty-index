@@ -4,7 +4,7 @@ export default function Loading() {
   return (
     <>
       <div className="route-bar" />
-      <div className="max-w-[1400px] mx-auto px-6 py-10 grid grid-cols-[248px_1fr] gap-10">
+      <div className="max-w-[1440px] mx-auto px-6 py-10 grid grid-cols-[248px_1fr] gap-10">
         <aside className="space-y-6">
           <Skeleton className="h-9 w-full" />
           {['Platform', 'Asset type', 'Min reward', 'Program', 'Sort'].map((label) => (

@@ -22,7 +22,7 @@ const CONTACT_URL = 'mailto:varunshukla747@gmail.com?subject=Sponsoring%20bounty
 export function Sponsors() {
   return (
     <section className="border-t border-neutral-900">
-      <div className="max-w-[1200px] mx-auto px-6 py-20 md:py-24">
+      <div className="max-w-[1440px] mx-auto px-6 py-20 md:py-24">
         <div className="grid gap-10 md:gap-16 md:grid-cols-[minmax(0,1fr)_22rem] md:items-end">
           {/* Left: the pitch */}
           <div className="max-w-xl">

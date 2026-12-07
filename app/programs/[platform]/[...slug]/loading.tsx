@@ -5,11 +5,11 @@ export default function Loading() {
     <>
       <div className="route-bar" />
       <div className="border-b border-neutral-900">
-        <div className="max-w-[1100px] mx-auto px-6 py-4">
+        <div className="max-w-[1440px] mx-auto px-6 py-4">
           <Skeleton className="h-3 w-56" />
         </div>
       </div>
-      <div className="max-w-[1100px] mx-auto px-6 py-10">
+      <div className="max-w-[1440px] mx-auto px-6 py-10">
         <section className="border-b border-neutral-900 pb-8">
           <Skeleton className="h-10 w-72" />
           <div className="mt-4 flex gap-3">
