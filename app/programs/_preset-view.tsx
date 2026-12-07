@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { listPrograms, type ProgramFilters } from '@/lib/db/queries';
 import { formatBounty, platformLabel } from '@/lib/format';
 import { PlatformLogo } from '@/app/_ui/platform-logo';
+import { faqLd, jsonLdScript, type FaqItem } from '@/lib/structured-data';
 
 export interface PresetViewProps {
   h1: string;
@@ -11,13 +12,18 @@ export interface PresetViewProps {
   // Answer-first lead sentence built from the live total. Rendered before the intro so
   // answer engines can lift a direct, numeric answer ("There are N …") as the first line.
   answer?: (total: number) => string;
+  // Optional FAQ, built from the live total so answers can cite the current count.
+  // Emitted as FAQPage JSON-LD and a visible list: the pattern that wins answer-engine
+  // citations ("how many bug bounty programs accept API testing?").
+  faq?: (total: number) => FaqItem[];
 }
 
 // Shared body for pretty-URL preset pages. Renders unique content at each preset URL so
 // search engines can index the H1 and description — the exact query-based /programs URL
 // stays reachable via the "browse all with filters" link.
-export async function PresetView({ h1, intro, filters, fullFilterHref, answer }: PresetViewProps) {
+export async function PresetView({ h1, intro, filters, fullFilterHref, answer, faq }: PresetViewProps) {
   const { rows, total } = await listPrograms({ ...filters, pageSize: 20 }).catch(() => ({ rows: [], total: 0 }));
+  const faqItems = faq ? faq(total) : [];
 
   return (
     <div className="max-w-[1100px] mx-auto px-6 py-10 md:py-14">
@@ -87,6 +93,26 @@ export async function PresetView({ h1, intro, filters, fullFilterHref, answer }:
             </Link>
           </div>
         </>
+      )}
+
+      {faqItems.length > 0 && (
+        <section className="mt-16 pt-10 border-t border-neutral-900" aria-labelledby="preset-faq">
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: jsonLdScript(faqLd(faqItems)) }}
+          />
+          <h2 id="preset-faq" className="text-xl font-semibold tracking-tight text-neutral-100 mb-6">
+            Frequently asked
+          </h2>
+          <dl className="space-y-6 max-w-2xl">
+            {faqItems.map((item) => (
+              <div key={item.question}>
+                <dt className="text-neutral-100 font-medium">{item.question}</dt>
+                <dd className="mt-2 text-neutral-400 leading-relaxed">{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       )}
     </div>
   );

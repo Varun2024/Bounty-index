@@ -32,6 +32,16 @@ bounty.index aggregates HackerOne, Bugcrowd, Intigriti, YesWeHack, Immunefi, Hac
 - [What's new](${SITE_URL}/whats-new): scope, reward, and safe-harbor changes in the last 24h
 - [How it works](${SITE_URL}/how-it-works): the data pipeline behind the index
 
+## Browse by category
+Each page answers a common query with a live count, a ranked list, and an FAQ:
+- [Newest programs](${SITE_URL}/programs/newest): the most recently launched programs, newest first
+- [API programs](${SITE_URL}/programs/api): programs that accept API testing in scope
+- [Web application programs](${SITE_URL}/programs/web): programs with websites and URLs in scope
+- [Mobile app programs](${SITE_URL}/programs/mobile): programs with Android or iOS apps in scope
+- [Smart contract / web3 programs](${SITE_URL}/programs/smart-contract): crypto programs with on-chain code in scope
+- [Source code programs](${SITE_URL}/programs/source-code): programs with source repositories in scope
+- [Hardware / IoT programs](${SITE_URL}/programs/hardware): programs with hardware and devices in scope
+
 ## Data access for agents
 - MCP endpoint: ${SITE_URL}/api/mcp/v2, a Model Context Protocol server (Streamable HTTP) with 14 tools, 3 prompts, and a stats resource for querying programs, scope, payouts, and changes directly
 - REST export (CSV): ${SITE_URL}/api/export/programs?format=csv

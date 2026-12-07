@@ -311,13 +311,26 @@ export default async function RootLayout({ children }: RootLayoutProps) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10 border-t border-neutral-900/70 pt-12">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-x-8 gap-y-10 border-t border-neutral-900/70 pt-12">
               <FooterCol title="Browse">
                 <FooterLink href="/programs">Programs</FooterLink>
                 <FooterLink href="/compare">Compare</FooterLink>
                 <FooterLink href="/watchlist">Watchlist</FooterLink>
                 <FooterLink href="/scope-lookup">Scope lookup</FooterLink>
                 <FooterLink href="/stats">Stats</FooterLink>
+              </FooterCol>
+
+              <FooterCol title="By category">
+                <FooterLink href="/programs/newest">Newest</FooterLink>
+                <FooterLink href="/programs/paying">Paying</FooterLink>
+                <FooterLink href="/programs/api">API</FooterLink>
+                <FooterLink href="/programs/web">Web apps</FooterLink>
+                <FooterLink href="/programs/mobile">Mobile apps</FooterLink>
+                <FooterLink href="/programs/smart-contract">Smart contract</FooterLink>
+                <FooterLink href="/programs/source-code">Source code</FooterLink>
+                <FooterLink href="/programs/hardware">Hardware / IoT</FooterLink>
+                <FooterLink href="/programs/wildcard">Wildcard scope</FooterLink>
+                <FooterLink href="/programs/safe-harbor">Safe harbor</FooterLink>
               </FooterCol>
 
               <FooterCol title="Track">
