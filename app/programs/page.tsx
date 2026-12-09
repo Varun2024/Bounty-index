@@ -10,6 +10,7 @@ import { formatBounty, platformLabel, PLATFORM_META } from '@/lib/format';
 import { opportunityScore } from '@/lib/opportunity';
 import { AGGREGATE_MIN_N } from '@/lib/disclosed';
 import { EmptyState } from '@/app/_ui/empty-state';
+import { WatchStar } from '@/app/_ui/watch-button';
 
 export const dynamic = 'force-dynamic';
 
@@ -198,7 +199,9 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
                   >
                     <td className="px-4 md:px-5 py-4 relative">
                       <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-emerald-400 opacity-0 group-hover:opacity-100 group-active:opacity-100 transition" />
-                      <Link href={`/programs/${p.platform}/${p.slug}`} className="block">
+                      <div className="flex items-start gap-2.5">
+                      <WatchStar programId={p.id} />
+                      <Link href={`/programs/${p.platform}/${p.slug}`} className="block min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <span className={`md:hidden shrink-0 w-1.5 h-1.5 rounded-full ${PLATFORM_META[p.platform]?.dot ?? 'bg-neutral-500'}`} />
                           <p className="text-neutral-100 group-hover:text-emerald-400 transition font-medium line-clamp-2 md:line-clamp-1">{p.name}</p>
@@ -219,6 +222,7 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
                           </p>
                         ) : null}
                       </Link>
+                      </div>
                     </td>
                     <td className="hidden md:table-cell px-4 py-4">
                       <div className="inline-flex items-center gap-2 mono text-xs text-neutral-400">
