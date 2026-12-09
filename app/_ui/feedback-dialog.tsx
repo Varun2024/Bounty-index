@@ -118,9 +118,10 @@ export function FeedbackTab() {
         @media (prefers-reduced-motion: reduce) { .fb-beckon, .fb-point { animation: none !important; } }
       `}</style>
 
-      {/* Outer wrapper owns the vertical centering so the inner translateX animation
-          doesn't fight it. The pointer sits to the left, nudging toward the tab. */}
-      <div className="fixed right-0 top-1/2 -translate-y-1/2 z-30 flex items-center gap-1">
+      {/* Lower-right, not vertical-center: centered it sat over the table's reward column (and clipped
+          the first row's value on mobile). The inner translateX animation is horizontal, so the outer
+          wrapper only owns position. The pointer sits to the left, nudging toward the tab. */}
+      <div className="fixed right-0 bottom-24 z-30 flex items-center gap-1">
         {!seen && (
           <span
             aria-hidden

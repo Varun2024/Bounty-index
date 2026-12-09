@@ -169,7 +169,7 @@ export function FiltersRail({ platforms, assetTypes, filters }: FiltersRailProps
           hint={filters.sort === 'disclosed' ? 'what programs actually paid, not the ceiling' : undefined}
         >
           <SortList
-            value={filters.sort ?? 'reward'}
+            value={filters.sort ?? 'opportunity'}
             options={[
               ['opportunity', 'hunt score'],
               ['disclosed', 'real payout'],

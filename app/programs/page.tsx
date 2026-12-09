@@ -16,6 +16,15 @@ export const dynamic = 'force-dynamic';
 const PLATFORMS = ['hackerone', 'bugcrowd', 'intigriti', 'yeswehack', 'federacy', 'immunefi', 'hackenproof'];
 const ASSET_TYPES = ['url', 'wildcard', 'api', 'android', 'ios', 'source_code', 'hardware', 'smart_contract'];
 
+// Public labels for the sort keys (the internal 'opportunity' key reads as "hunt score" everywhere).
+const SORT_LABELS: Record<string, string> = {
+  opportunity: 'hunt score',
+  disclosed: 'real payout',
+  reward: 'stated reward',
+  newest: 'newest',
+  name: 'name',
+};
+
 function parseArray(v: string | string[] | undefined): string[] {
   if (!v) return [];
   return Array.isArray(v) ? v : v.split(',').filter(Boolean);
@@ -61,7 +70,10 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
     safeHarbor: sp.safeHarbor === '1',
     hasDisclosed: sp.hasDisclosed === '1',
     minReward: finitePos(sp.minReward),
-    sort: (sp.sort as ProgramFilters['sort']) ?? 'reward',
+    // Default to the index's own opinion (Hunt score), not the raw stated ceiling: the Hunt column
+    // then orders the page, so it reads as the organizing signal instead of a flat 100 next to a
+    // reward-sorted list. Users who want biggest-ceiling-first still pick "stated reward".
+    sort: (sp.sort as ProgramFilters['sort']) ?? 'opportunity',
     page: finitePage(sp.page),
     pageSize: 30,
     withDisclosed: true, // the list shows a real-payout line per row; other callers skip the cost
@@ -115,7 +127,7 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
               )}
             </p>
             <p className="mono text-[11px] uppercase tracking-widest text-neutral-400 mt-1">
-              sorted by {filters.sort}
+              sorted by {SORT_LABELS[filters.sort ?? 'opportunity'] ?? filters.sort}
             </p>
             {!dbError && total > 0 && (
               <p className="mono text-[11px] uppercase tracking-widest text-neutral-400 mt-2 flex items-center gap-2 justify-end">
@@ -189,7 +201,7 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
                       <Link href={`/programs/${p.platform}/${p.slug}`} className="block">
                         <div className="flex items-center gap-2">
                           <span className={`md:hidden shrink-0 w-1.5 h-1.5 rounded-full ${PLATFORM_META[p.platform]?.dot ?? 'bg-neutral-500'}`} />
-                          <p className="text-neutral-100 group-hover:text-emerald-400 transition font-medium truncate">{p.name}</p>
+                          <p className="text-neutral-100 group-hover:text-emerald-400 transition font-medium line-clamp-2 md:line-clamp-1">{p.name}</p>
                         </div>
                         <p className="mono text-[11px] text-neutral-400 mt-0.5 md:hidden">
                           {platformLabel(p.platform)}
@@ -247,7 +259,7 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
         )}
 
         {!dbError && rows.length > 0 && (
-          <p className="mt-6 mono text-[11px] uppercase tracking-widest text-neutral-400 flex items-center gap-4">
+          <p className="mt-6 mono text-[11px] uppercase tracking-widest text-neutral-400 flex items-center gap-4 [@media(pointer:coarse)]:hidden">
             <span className="inline-flex items-center gap-1.5">
               <kbd className="px-1.5 py-0.5 border border-neutral-800 rounded text-neutral-400">/</kbd>
               search
