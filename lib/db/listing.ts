@@ -1,0 +1,348 @@
+import { db, schema } from './client';
+import { and, or, eq, ilike, gte, isNotNull, desc, sql, inArray, ne, getTableColumns } from 'drizzle-orm';
+import { AGGREGATE_MIN_N } from '../disclosed';
+import { opportunityScoreSql } from '../opportunity';
+import { cachedWithDates, CACHE_TAG, CACHE_REVALIDATE } from './cache';
+import { degradable } from './breaker';
+import {
+  listProgramsFallback,
+  getProgramBySlugFallback,
+  findByDomainFallback,
+  statsFallback,
+  topPayoutsFallback,
+  getProgramsByIdsFallback,
+} from '@/lib/fallback/upstream';
+import type { ProgramFilters, SimilarProgram } from './types';
+
+async function listProgramsDb(f: ProgramFilters = {}) {
+  const page = Math.max(1, f.page ?? 1);
+  // Cap at 5000 so exports can pull the full set (~1.2k rows today) without a caller-injected DoS.
+  const pageSize = Math.min(5000, Math.max(1, f.pageSize ?? 25));
+  const offset = (page - 1) * pageSize;
+
+  // Fuzzy search: when q present, match on program searchText (name/handle/slug) OR on any
+  // in-scope identifier containing the token. Both sides accelerated by pg_trgm GIN indexes.
+  // Trigram similarity() catches typos on the name side; ILIKE substring catches partials
+  // that trigrams score too low, and drives the scope-identifier match.
+  const q = f.q?.trim();
+  let programIdsByScope: number[] | null = null;
+  if (q) {
+    const scopeMatches = await db
+      .selectDistinct({ id: schema.scopes.programId })
+      .from(schema.scopes)
+      .where(and(eq(schema.scopes.inScope, true), ilike(schema.scopes.identifier, `%${q}%`)))
+      .limit(500);
+    programIdsByScope = scopeMatches.map((r) => r.id);
+  }
+  const qClause = q
+    ? or(
+        ilike(schema.programs.searchText, `%${q}%`),
+        sql`${schema.programs.searchText} % ${q}`,
+        programIdsByScope && programIdsByScope.length > 0
+          ? inArray(schema.programs.id, programIdsByScope)
+          : undefined,
+      )
+    : undefined;
+
+  const where = and(
+    qClause,
+    f.platform?.length ? inArray(schema.programs.platform, f.platform) : undefined,
+    f.programType && f.programType !== 'all' ? eq(schema.programs.programType, f.programType) : undefined,
+    f.hasBounty ? eq(schema.programs.offersBounty, true) : undefined,
+    f.minReward ? gte(schema.programs.maxBounty, f.minReward) : undefined,
+    f.safeHarbor ? and(isNotNull(schema.programs.safeHarbor), ne(schema.programs.safeHarbor, 'none')) : undefined,
+  );
+
+  let programIdsByAsset: number[] | null = null;
+  if (f.assetType?.length) {
+    const rows = await db
+      .selectDistinct({ id: schema.scopes.programId })
+      .from(schema.scopes)
+      .where(and(eq(schema.scopes.inScope, true), inArray(schema.scopes.assetType, f.assetType)));
+    programIdsByAsset = rows.map((r) => r.id);
+    if (!programIdsByAsset.length) return { rows: [], total: 0, page, pageSize };
+  }
+
+  // Per-program disclosed-payout aggregates, computed as correlated subqueries so the list can
+  // filter and sort on "real" (actually-paid) data without denormalizing. USD-only (null currency =
+  // USD, case-insensitive, amount > 0 — matching lib/disclosed.ts): >99% of disclosed amounts are
+  // already USD, and doing FX in SQL isn't worth it for a list ranking — a `ponytail:` corner.
+  //
+  // The inner table is aliased `dr` and the outer correlation is the literal "programs"."id": inside
+  // a sql`` template drizzle renders a column ref unqualified ("id"), which Postgres binds to
+  // disclosed_reports.id (the inner scope) — silently returning 0. Aliasing + an explicit outer
+  // qualifier is the only correct correlation. ("programs" is the un-aliased table name below.)
+  //
+  // ponytail: each aggregate is a correlated subquery, so a page costs ~2 index lookups per returned
+  // row (and the hasDisclosed/sort filters scan all ~1.2k programs once). Fine at this scale + 300s
+  // cache; upgrade to a LATERAL join or grouped CTE if the catalog grows past a few thousand.
+  const drWhere = sql`dr.program_id = "programs"."id" AND dr.bounty_amount IS NOT NULL AND dr.bounty_amount > 0 AND (dr.currency IS NULL OR upper(dr.currency) = 'USD')`;
+  const medianSub = sql<number | null>`(SELECT ROUND(percentile_cont(0.5) WITHIN GROUP (ORDER BY dr.bounty_amount))::int FROM ${schema.disclosedReports} dr WHERE ${drWhere})`;
+  const countSub = sql<number>`(SELECT count(dr.bounty_amount)::int FROM ${schema.disclosedReports} dr WHERE ${drWhere})`;
+
+  // Only pay for the subqueries when a caller needs them: the /programs page (withDisclosed) shows a
+  // real-payout line on every row, and the disclosed filter/sort need them. Other callers (export up
+  // to 5000 rows, MCP, search) get NULL/0 constants and no subquery cost or extra output columns.
+  const needDisclosed = Boolean(f.withDisclosed || f.hasDisclosed || f.sort === 'disclosed');
+  const disclosedMedian = needDisclosed ? medianSub : sql<number | null>`NULL`;
+  const disclosedN = needDisclosed ? countSub : sql<number>`0`;
+
+  // Median is an aggregate statistic — gate the filter on AGGREGATE_MIN_N (not the individual-amount
+  // tier), matching lib/disclosed.ts: a median over fewer than 8 points is noise. The row display is
+  // gated on the same constant in app/programs/page.tsx.
+  const disclosedWhere = f.hasDisclosed ? and(where, sql`${countSub} >= ${AGGREGATE_MIN_N}`) : where;
+  const finalWhere = programIdsByAsset
+    ? and(disclosedWhere, inArray(schema.programs.id, programIdsByAsset))
+    : disclosedWhere;
+
+  // When a search term is present, always sort by relevance first, then fall back to the user's chosen sort.
+  const secondarySort =
+    f.sort === 'reward'
+      ? sql`${schema.programs.maxBounty} DESC NULLS LAST`
+      : f.sort === 'name'
+        ? schema.programs.name
+        : f.sort === 'opportunity'
+          ? sql`${opportunityScoreSql()} DESC`
+          : f.sort === 'disclosed'
+            ? // id tiebreaker: most medians are NULL and ties are common, so without a stable key
+              // OFFSET pagination could skip/duplicate rows across pages.
+              sql`${medianSub} DESC NULLS LAST, ${schema.programs.id}`
+            : sql`${schema.programs.firstSeenAt} DESC NULLS LAST`;
+  const orderBy = q
+    ? sql`similarity(${schema.programs.searchText}, ${q}) DESC, ${secondarySort}`
+    : secondarySort;
+
+  const [rows, totalRow] = await Promise.all([
+    db
+      .select({ ...getTableColumns(schema.programs), disclosedMedian, disclosedN })
+      .from(schema.programs)
+      .where(finalWhere)
+      .orderBy(orderBy)
+      .limit(pageSize)
+      .offset(offset),
+    db.select({ c: sql<number>`count(*)::int` }).from(schema.programs).where(finalWhere),
+  ]);
+
+  return { rows, total: totalRow[0]?.c ?? 0, page, pageSize };
+}
+
+async function getProgramsByIdsDb(ids: number[]) {
+  if (!ids.length) return [];
+  const rows = await db.select().from(schema.programs).where(inArray(schema.programs.id, ids));
+  // Aggregate scope counts per program in one query to avoid N+1
+  const scopeCounts = await db
+    .select({
+      programId: schema.scopes.programId,
+      total: sql<number>`count(*)::int`,
+      inScope: sql<number>`sum(case when ${schema.scopes.inScope} then 1 else 0 end)::int`,
+    })
+    .from(schema.scopes)
+    .where(inArray(schema.scopes.programId, ids))
+    .groupBy(schema.scopes.programId);
+  const scopeMap = new Map(scopeCounts.map((c) => [c.programId, c]));
+  // Preserve request order (URL ids sequence)
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return ids
+    .map((id) => byId.get(id))
+    .filter((r): r is (typeof rows)[number] => !!r)
+    .map((r) => ({ ...r, scopeTotal: scopeMap.get(r.id)?.total ?? 0, scopeInScope: scopeMap.get(r.id)?.inScope ?? 0 }));
+}
+
+async function getProgramBySlugDb(platform: string, slug: string) {
+  const [program] = await db
+    .select()
+    .from(schema.programs)
+    .where(and(eq(schema.programs.platform, platform), eq(schema.programs.slug, slug)))
+    .limit(1);
+  if (!program) return null;
+  const scopeRows = await db.select().from(schema.scopes).where(eq(schema.scopes.programId, program.id));
+  return { program, scopes: scopeRows };
+}
+
+async function findByDomainDb(domain: string) {
+  const d = domain.toLowerCase().trim();
+  if (!d) return [];
+  const rows = await db
+    .select({
+      program: schema.programs,
+      scope: schema.scopes,
+    })
+    .from(schema.scopes)
+    .innerJoin(schema.programs, eq(schema.scopes.programId, schema.programs.id))
+    .where(or(ilike(schema.scopes.identifier, `%${d}%`), ilike(schema.scopes.identifier, `%*.${d}%`)))
+    .limit(400);
+  return rows;
+}
+
+async function topPayoutsDb(limit = 5) {
+  return db
+    .select()
+    .from(schema.programs)
+    .where(and(eq(schema.programs.offersBounty, true), isNotNull(schema.programs.maxBounty)))
+    .orderBy(sql`${schema.programs.maxBounty} DESC NULLS LAST`)
+    .limit(limit);
+}
+
+async function statsDb() {
+  const [programs] = await db.select({ c: sql<number>`count(*)::int` }).from(schema.programs);
+  const [bountyPrograms] = await db
+    .select({ c: sql<number>`count(*)::int` })
+    .from(schema.programs)
+    .where(eq(schema.programs.offersBounty, true));
+  const [assets] = await db
+    .select({ c: sql<number>`count(*)::int` })
+    .from(schema.scopes)
+    .where(eq(schema.scopes.inScope, true));
+  const [platforms] = await db.select({ c: sql<number>`count(distinct ${schema.programs.platform})::int` }).from(schema.programs);
+  const [lastRun] = await db
+    .select({ at: schema.sources.lastRunAt })
+    .from(schema.sources)
+    .where(eq(schema.sources.lastStatus, 'ok'))
+    .orderBy(desc(schema.sources.lastRunAt))
+    .limit(1);
+  return {
+    programs: programs?.c ?? 0,
+    bountyPrograms: bountyPrograms?.c ?? 0,
+    inScopeAssets: assets?.c ?? 0,
+    platforms: platforms?.c ?? 0,
+    lastIngestAt: lastRun?.at ?? null,
+  };
+}
+
+export const newestPrograms = cachedWithDates(
+  async (limit = 50) =>
+    db.select().from(schema.programs).where(isNotNull(schema.programs.firstSeenAt)).orderBy(desc(schema.programs.firstSeenAt)).limit(limit),
+  ['newestPrograms'],
+  { revalidate: CACHE_REVALIDATE, tags: [CACHE_TAG] },
+);
+
+// Programs first seen within the last `days` days, most recent first.
+export const recentlyAdded = cachedWithDates(
+  async (limit = 8, days = 14) =>
+    db
+      .select()
+      .from(schema.programs)
+      .where(sql`${schema.programs.firstSeenAt} > now() - ${sql.raw(`interval '${days} days'`)}`)
+      .orderBy(desc(schema.programs.firstSeenAt))
+      .limit(limit),
+  ['recentlyAdded'],
+  { revalidate: CACHE_REVALIDATE, tags: [CACHE_TAG] },
+);
+
+// "Trending" v1: highest payouts among recent additions. Real trending arrives when snapshot history has ≥ 2 weeks of data.
+export const trendingNewPayouts = cachedWithDates(
+  async (limit = 6, days = 30) =>
+    db
+      .select()
+      .from(schema.programs)
+      .where(
+        and(
+          sql`${schema.programs.firstSeenAt} > now() - ${sql.raw(`interval '${days} days'`)}`,
+          eq(schema.programs.offersBounty, true),
+          isNotNull(schema.programs.maxBounty),
+        ),
+      )
+      .orderBy(sql`${schema.programs.maxBounty} DESC NULLS LAST`)
+      .limit(limit),
+  ['trendingNewPayouts'],
+  { revalidate: CACHE_REVALIDATE, tags: [CACHE_TAG] },
+);
+
+// Distinct platforms + program counts. Used by the MCP `list_platforms` tool. No fallback —
+// callers should tolerate an empty array on DB failure (the tool returns "unavailable" text).
+export const listPlatformsWithCounts = cachedWithDates(
+  async (): Promise<{ platform: string; programs: number }[]> => {
+    try {
+      const rows = await db
+        .select({
+          platform: schema.programs.platform,
+          programs: sql<number>`count(*)::int`,
+        })
+        .from(schema.programs)
+        .groupBy(schema.programs.platform)
+        .orderBy(sql`count(*) DESC`);
+      return rows;
+    } catch (err) {
+      console.error('[listPlatformsWithCounts] failing open:', err instanceof Error ? err.message : err);
+      return [];
+    }
+  },
+  ['listPlatformsWithCounts'],
+  { revalidate: CACHE_REVALIDATE, tags: [CACHE_TAG] },
+);
+
+// Similar programs by count of shared in-scope identifiers. Naive exact-match count — good
+// enough as a first pass because company-specific identifiers (*.shopify.com etc.) are unique
+// to their owner. If noise creeps in later, filter out identifiers with very high global counts.
+export const getSimilarPrograms = cachedWithDates(
+  getSimilarProgramsUncached,
+  ['getSimilarPrograms'],
+  { revalidate: CACHE_REVALIDATE, tags: [CACHE_TAG] },
+);
+
+async function getSimilarProgramsUncached(programId: number, limit = 5): Promise<SimilarProgram[]> {
+  try {
+    const ranked = await db
+      .select({
+        id: schema.scopes.programId,
+        overlap: sql<number>`count(*)::int`,
+      })
+      .from(schema.scopes)
+      .where(
+        and(
+          eq(schema.scopes.inScope, true),
+          ne(schema.scopes.programId, programId),
+          inArray(
+            schema.scopes.identifier,
+            db
+              .select({ identifier: schema.scopes.identifier })
+              .from(schema.scopes)
+              .where(and(eq(schema.scopes.programId, programId), eq(schema.scopes.inScope, true))),
+          ),
+        ),
+      )
+      .groupBy(schema.scopes.programId)
+      .orderBy(sql`count(*) DESC`)
+      .limit(limit);
+    if (!ranked.length) return [];
+    const ids = ranked.map((r) => r.id);
+    const progs = await db.select().from(schema.programs).where(inArray(schema.programs.id, ids));
+    const byId = new Map(progs.map((p) => [p.id, p]));
+    return ranked
+      .map((r) => {
+        const p = byId.get(r.id);
+        return p ? { program: p, overlap: Number(r.overlap) } : null;
+      })
+      .filter((x): x is SimilarProgram => x !== null);
+  } catch (err) {
+    console.error('[getSimilarPrograms] failing open:', err instanceof Error ? err.message : err);
+    return [];
+  }
+}
+
+// Lightweight name+slug index of every program on a platform, for the crawlable "all programs"
+// list on the platform hub. SEO: shallow crawl paths to the long tail (home → footer → hub →
+// program) so Google reaches tail pages without a 60-deep pagination walk. Cached like other reads.
+export const platformProgramIndex = cachedWithDates(
+  async (platform: string): Promise<{ name: string; slug: string }[]> => {
+    return db
+      .select({ name: schema.programs.name, slug: schema.programs.slug })
+      .from(schema.programs)
+      .where(eq(schema.programs.platform, platform))
+      .orderBy(sql`lower(${schema.programs.name})`);
+  },
+  ['platformProgramIndex'],
+  { revalidate: CACHE_REVALIDATE, tags: [CACHE_TAG] },
+);
+
+export const listPrograms = degradable(
+  (f: ProgramFilters = {}) => listProgramsDb(f),
+  (f: ProgramFilters = {}) => listProgramsFallback(f),
+  ['listPrograms'],
+  'listPrograms',
+);
+export const getProgramsByIds = degradable(getProgramsByIdsDb, getProgramsByIdsFallback, ['getProgramsByIds'], 'getProgramsByIds');
+export const getProgramBySlug = degradable(getProgramBySlugDb, getProgramBySlugFallback, ['getProgramBySlug'], 'getProgramBySlug');
+export const findByDomain = degradable(findByDomainDb, findByDomainFallback, ['findByDomain'], 'findByDomain');
+export const topPayouts = degradable((limit = 5) => topPayoutsDb(limit), (limit = 5) => topPayoutsFallback(limit), ['topPayouts'], 'topPayouts');
+export const stats = degradable(statsDb, statsFallback, ['stats'], 'stats');
