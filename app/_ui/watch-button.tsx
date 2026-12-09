@@ -42,7 +42,7 @@ export function WatchStar({ programId }: WatchButtonProps) {
       className={`focus-ring shrink-0 w-8 h-8 inline-flex items-center justify-center rounded-md border text-sm leading-none transition ${
         active
           ? 'border-amber-400/50 bg-amber-400/[0.10] text-amber-300 hover:bg-amber-400/[0.16]'
-          : 'border-transparent text-neutral-600 hover:text-amber-300 hover:border-neutral-700 hover:bg-neutral-800/60 disabled:opacity-40'
+          : 'border-transparent text-neutral-500 hover:text-amber-300 hover:border-neutral-700 hover:bg-neutral-800/60 disabled:opacity-40'
       }`}
     >
       <span aria-hidden>{active ? '★' : '☆'}</span>

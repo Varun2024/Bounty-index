@@ -80,6 +80,15 @@ export function SupportNudge({ settings }: { settings: SupportNudgeConfig }) {
     }
   }, [open]);
 
+  // Mark the document while open so the feedback tab (same bottom-right corner) hides instead of
+  // being covered by this card. Cleared on dismiss/unmount, so the tab returns.
+  useEffect(() => {
+    const el = document.documentElement;
+    if (open) el.setAttribute('data-nudge-open', '');
+    else el.removeAttribute('data-nudge-open');
+    return () => el.removeAttribute('data-nudge-open');
+  }, [open]);
+
   // Esc dismisses (convenience; it's non-modal so focus isn't trapped).
   useEffect(() => {
     if (!open) return;

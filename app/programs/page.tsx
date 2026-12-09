@@ -211,7 +211,7 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
                           {p.offersBounty ? <span className="text-emerald-400/80"> · bounty</span> : <span className="text-neutral-400"> · vdp</span>}
                         </p>
                         {(p.handle && p.handle !== p.slug) || p.inScopeCount > 0 ? (
-                          <p className="mono text-[11px] text-neutral-500 mt-0.5 hidden md:block">
+                          <p className="mono text-[11px] text-neutral-400 mt-0.5 hidden md:block">
                             {p.handle && p.handle !== p.slug ? <span className="text-neutral-400">@{p.handle}</span> : null}
                             {p.handle && p.handle !== p.slug && p.inScopeCount > 0 ? ' · ' : null}
                             {p.inScopeCount > 0 ? (

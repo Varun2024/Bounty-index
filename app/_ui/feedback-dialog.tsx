@@ -116,12 +116,14 @@ export function FeedbackTab() {
         @keyframes fb-beckon { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-5px); } }
         @keyframes fb-point  { 0%,100% { transform: translateX(0); opacity: .45; } 50% { transform: translateX(5px); opacity: 1; } }
         @media (prefers-reduced-motion: reduce) { .fb-beckon, .fb-point { animation: none !important; } }
+        /* The support nudge owns the same bottom-right corner while it is open; yield to it. */
+        :root[data-nudge-open] .fb-tab { display: none; }
       `}</style>
 
       {/* Lower-right, not vertical-center: centered it sat over the table's reward column (and clipped
           the first row's value on mobile). The inner translateX animation is horizontal, so the outer
           wrapper only owns position. The pointer sits to the left, nudging toward the tab. */}
-      <div className="fixed right-0 bottom-24 z-30 flex items-center gap-1">
+      <div className="fb-tab fixed right-0 bottom-24 z-30 flex items-center gap-1">
         {!seen && (
           <span
             aria-hidden
