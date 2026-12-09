@@ -111,6 +111,7 @@ async function buildStore(): Promise<Store> {
         firstSeenAt: now,
         raw: n.raw,
         searchText: [n.name, n.handle, n.slug].filter(Boolean).join(' ').toLowerCase(),
+        inScopeCount: n.scopes.reduce((acc, sc) => acc + (sc.inScope ? 1 : 0), 0),
       };
       programs.push(program);
       byPlatformSlug.set(`${p}:${n.slug}`, program);

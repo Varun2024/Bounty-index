@@ -23,6 +23,9 @@ export const programs = pgTable(
     firstSeenAt: timestamp('first_seen_at', { withTimezone: true }).notNull().defaultNow(),
     raw: jsonb('raw'), // original record from source for debugging
     searchText: text('search_text'), // denormalized text for FTS; tsvector generated via SQL
+    // Denormalized count of in-scope assets, kept fresh in lib/ingest/upsert-scopes.ts. Used only as
+    // the Hunt-score tie-breaker in the list ORDER BY (migration 006); the published score ignores it.
+    inScopeCount: integer('in_scope_count').notNull().default(0),
   },
   (t) => ({
     slugPlatformUq: uniqueIndex('programs_slug_platform_uq').on(t.platform, t.slug),

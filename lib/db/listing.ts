@@ -102,7 +102,9 @@ async function listProgramsDb(f: ProgramFilters = {}) {
       : f.sort === 'name'
         ? schema.programs.name
         : f.sort === 'opportunity'
-          ? sql`${opportunityScoreSql()} DESC`
+          ? // Hunt score saturates at 100 for every mega-bounty, so break the tie by surface area
+            // (most in-scope assets first), then a stable id so OFFSET pages don't skip/dupe.
+            sql`${opportunityScoreSql()} DESC, ${schema.programs.inScopeCount} DESC NULLS LAST, ${schema.programs.id}`
           : f.sort === 'disclosed'
             ? // id tiebreaker: most medians are NULL and ties are common, so without a stable key
               // OFFSET pagination could skip/duplicate rows across pages.

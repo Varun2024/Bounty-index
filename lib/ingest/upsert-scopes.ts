@@ -1,5 +1,14 @@
 import { db, schema } from '@/lib/db/client';
-import { eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
+
+// Keep programs.in_scope_count in step with the scopes just written. Conditional on IS DISTINCT FROM
+// so a steady-state ingest writes no WAL (same discipline as the scope upsert's setWhere).
+async function syncInScopeCount(programId: number, count: number): Promise<void> {
+  await db
+    .update(schema.programs)
+    .set({ inScopeCount: count })
+    .where(and(eq(schema.programs.id, programId), sql`${schema.programs.inScopeCount} IS DISTINCT FROM ${count}`));
+}
 
 export interface IncomingScope {
   identifier: string;
@@ -40,6 +49,7 @@ export async function upsertScopes(programId: number, incoming: readonly Incomin
   if (rows.length === 0) {
     // Program has no scopes at all — remove any stale ones.
     await db.delete(schema.scopes).where(eq(schema.scopes.programId, programId));
+    await syncInScopeCount(programId, 0);
     return 0;
   }
 
@@ -85,6 +95,9 @@ export async function upsertScopes(programId: number, incoming: readonly Incomin
   if (toDelete.length) {
     await db.delete(schema.scopes).where(inArray(schema.scopes.id, toDelete));
   }
+
+  // rows is the authoritative post-upsert set (deduped incoming); count the in-scope ones.
+  await syncInScopeCount(programId, rows.reduce((n, r) => n + (r.inScope ? 1 : 0), 0));
 
   return rows.length;
 }
