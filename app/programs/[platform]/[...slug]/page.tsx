@@ -352,19 +352,9 @@ export default async function ProgramDetailPage({ params }: PageProps) {
           statedCurrency={program.currency}
         />
 
-        <ScopeMixBar mix={assetTypeMix} />
-
-        {/* Scope: split columns */}
-        <div id="scope" className="mt-10 scroll-mt-28 reveal reveal-delay-1">
-          <SectionHeading title="Scope" variant="prominent">
-            <CopyScope identifiers={inScopeIdentifiers} />
-          </SectionHeading>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <ScopeColumn kind="in" items={inScope} />
-            <ScopeColumn kind="out" items={outOfScope} />
-          </div>
-        </div>
-
+        {/* Derived intelligence first: change history and community response are the signals a hunter
+            uses to decide whether a program is worth the hour, so they sit above the raw scope dump
+            (which stays one jump away via the sticky section nav). */}
         <div id="changes" className="scroll-mt-28">
           <ProgramTimeline snapshots={snapshots} currency={program.currency ?? 'USD'} />
         </div>
@@ -376,6 +366,19 @@ export default async function ProgramDetailPage({ params }: PageProps) {
             initialStats={initialReportStats}
             initialUserReport={initialUserReport}
           />
+        </div>
+
+        <ScopeMixBar mix={assetTypeMix} />
+
+        {/* Scope: split columns */}
+        <div id="scope" className="mt-10 scroll-mt-28 reveal reveal-delay-1">
+          <SectionHeading title="Scope" variant="prominent">
+            <CopyScope identifiers={inScopeIdentifiers} />
+          </SectionHeading>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <ScopeColumn kind="in" items={inScope} />
+            <ScopeColumn kind="out" items={outOfScope} />
+          </div>
         </div>
 
         <SimilarPrograms items={similar} />

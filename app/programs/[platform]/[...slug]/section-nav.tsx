@@ -2,10 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
+// Order mirrors the page: derived signals (changes, community) lead, then scope, then notes.
+// Payouts is prepended when present (see below).
 const BASE_SECTIONS = [
-  { id: 'scope', label: 'Scope' },
   { id: 'changes', label: 'Changes' },
   { id: 'community', label: 'Community' },
+  { id: 'scope', label: 'Scope' },
   { id: 'notes', label: 'Notes' },
 ] as const;
 
