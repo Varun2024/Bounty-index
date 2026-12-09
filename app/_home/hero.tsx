@@ -48,7 +48,7 @@ export function Hero({ s, top, mcpRequests, fuzzLines }: HeroProps) {
             <span className="bg-gradient-to-br from-emerald-200 to-emerald-500 bg-clip-text text-transparent">index.</span>
           </h1>
 
-          <p className="mt-6 text-lg md:text-xl text-neutral-300 leading-snug">
+          <p className="mt-7 text-lg md:text-xl text-neutral-300 leading-snug">
             {programCount ? (
               <>
                 <span className="mono text-neutral-100 tabular-nums">{programCount}</span> programs across{' '}
@@ -63,7 +63,7 @@ export function Hero({ s, top, mcpRequests, fuzzLines }: HeroProps) {
           <HeroScopeCheck programCount={programCount} />
 
           {/* Quiet secondary row: the agent surface, and one data hook into the leaderboard. */}
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
+          <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
             <Link
               href="/mcp"
               className="group inline-flex items-center gap-2.5 rounded-lg border border-neutral-800 bg-neutral-900/40 py-2 pl-3 pr-3.5 transition hover:border-emerald-800/70 hover:bg-neutral-900/70 focus-ring"

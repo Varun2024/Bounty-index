@@ -50,7 +50,12 @@ export function HeroScopeCheck({ programCount }: { programCount: string | null }
   }
 
   return (
-    <div className="mt-4 max-w-2xl">
+    <div className="mt-8 max-w-2xl">
+      {/* Eyebrow: names the signature move so the input reads as THE hero action, not a search box. */}
+      <p className="mono text-[11px] uppercase tracking-widest text-emerald-300/80 mb-2.5 flex items-center gap-2">
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" aria-hidden />
+        the 5-second check
+      </p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -61,7 +66,7 @@ export function HeroScopeCheck({ programCount }: { programCount: string | null }
       >
         <label htmlFor={inputId} className="sr-only">Domain, subdomain, or wildcard</label>
         <div
-          className={`group flex items-center h-16 pl-5 pr-2 rounded-xl bg-neutral-950/70 border border-neutral-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.02)] focus-within:border-emerald-400/60 focus-within:shadow-[0_0_0_4px_rgba(52,211,153,0.08),inset_0_1px_0_rgba(255,255,255,0.02)] transition duration-200 ${shaking ? 'fb-shake' : ''}`}
+          className={`group flex items-center h-16 lg:h-[4.5rem] pl-5 pr-2 rounded-xl bg-neutral-950/70 border border-neutral-700 shadow-[0_0_60px_-24px_rgba(52,211,153,0.35),inset_0_1px_0_rgba(255,255,255,0.03)] focus-within:border-emerald-400/60 focus-within:shadow-[0_0_0_4px_rgba(52,211,153,0.10),0_0_70px_-20px_rgba(52,211,153,0.45),inset_0_1px_0_rgba(255,255,255,0.03)] transition duration-200 ${shaking ? 'fb-shake' : ''}`}
           onAnimationEnd={clear}
         >
           <span className="shrink-0 mono text-base text-emerald-400/70 group-focus-within:text-emerald-300 transition select-none" aria-hidden>$</span>
@@ -77,7 +82,7 @@ export function HeroScopeCheck({ programCount }: { programCount: string | null }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="is a domain in scope? e.g. shopify.com"
-            className="flex-1 min-w-0 bg-transparent h-full px-3.5 text-base md:text-lg text-neutral-50 placeholder:text-neutral-400 outline-none"
+            className="flex-1 min-w-0 bg-transparent h-full px-3.5 text-base md:text-lg lg:text-xl text-neutral-50 placeholder:text-neutral-400 outline-none"
           />
           <kbd className="hidden md:inline-flex items-center justify-center mono text-[11px] text-neutral-400 h-6 px-1.5 mr-2 rounded border border-neutral-800 bg-neutral-900/80 pointer-events-none">
             /
@@ -85,7 +90,7 @@ export function HeroScopeCheck({ programCount }: { programCount: string | null }
           <button
             type="submit"
             disabled={pending}
-            className="mono text-sm h-12 px-5 sm:px-6 rounded-lg bg-emerald-400 text-neutral-950 font-medium hover:bg-emerald-300 active:bg-emerald-500 disabled:opacity-60 disabled:cursor-not-allowed transition focus-ring shrink-0"
+            className="mono text-sm h-12 lg:h-14 px-5 sm:px-6 rounded-lg bg-emerald-400 text-neutral-950 font-medium hover:bg-emerald-300 active:bg-emerald-500 disabled:opacity-60 disabled:cursor-not-allowed transition focus-ring shrink-0"
           >
             {pending ? '…' : <><span className="sm:hidden">check</span><span className="hidden sm:inline">check scope</span></>}
           </button>
@@ -109,24 +114,27 @@ export function HeroScopeCheck({ programCount }: { programCount: string | null }
 }
 
 function Idle({ onExample, programCount }: { onExample: (ex: string) => void; programCount: string | null }) {
+  // Mobile: example chips on their own line (so all three fit), "browse all" below. Desktop: inline.
   return (
-    <p className="text-sm text-neutral-400 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-      <span className="text-neutral-400">try</span>
-      {EXAMPLES.map((ex) => (
-        <button
-          key={ex}
-          type="button"
-          onClick={() => onExample(ex)}
-          className="mono text-xs px-2.5 py-1 rounded-md border border-neutral-800 text-neutral-300 hover:border-emerald-400/50 hover:text-emerald-300 hover:bg-emerald-400/[0.04] transition focus-ring"
-        >
-          {ex}
-        </button>
-      ))}
-      <span aria-hidden className="text-neutral-700">·</span>
+    <div className="text-sm text-neutral-400 flex flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2.5">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        <span className="text-neutral-400">try</span>
+        {EXAMPLES.map((ex) => (
+          <button
+            key={ex}
+            type="button"
+            onClick={() => onExample(ex)}
+            className="mono text-xs px-2 py-1 rounded-md border border-neutral-800 text-neutral-300 hover:border-emerald-400/50 hover:text-emerald-300 hover:bg-emerald-400/[0.04] transition focus-ring"
+          >
+            {ex}
+          </button>
+        ))}
+      </div>
+      <span aria-hidden className="hidden sm:inline text-neutral-700">·</span>
       <Link href="/programs" className="text-neutral-300 hover:text-emerald-300 transition underline decoration-neutral-700 underline-offset-4 hover:decoration-emerald-400">
         or browse all {programCount && <span className="mono tabular-nums">{programCount}</span>}
       </Link>
-    </p>
+    </div>
   );
 }
 
