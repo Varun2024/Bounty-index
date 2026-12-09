@@ -15,11 +15,18 @@ if (!url) {
   process.exit(1);
 }
 
-const sql = postgres(url, { max: 1 });
-try {
-  const ddl = readFileSync(file, 'utf8');
-  await sql.unsafe(ddl);
-  console.log(`applied ${file}`);
-} finally {
-  await sql.end();
+async function main(): Promise<void> {
+  const sql = postgres(url!, { max: 1 });
+  try {
+    const ddl = readFileSync(file, 'utf8');
+    await sql.unsafe(ddl);
+    console.log(`applied ${file}`);
+  } finally {
+    await sql.end();
+  }
 }
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
