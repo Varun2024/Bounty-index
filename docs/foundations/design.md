@@ -19,14 +19,15 @@ from "no illustrations".
   only on the nose, carrying the accent from the old target mark. Must read at 16px. Also used in the
   OG lockup (`lib/og-card.tsx` `HOUND_MARK`). Regenerate the PNG set (`public/icon-*.png`) and
   `app/favicon.ico` from `icon.svg` if the mark changes.
-- **Mascot poses** (filled illustration, off-white + grey on transparent, single emerald accent, no 3D).
-  One character, one action per state, used in a single sensible home each (never crammed):
-  - `public/fuzz.png` — sitting, scent-trail. Home: **404** (`app/not-found.tsx`).
-  - `public/fuzz-hunt.png` — nose down, on the scent. Home: **scope-lookup loading** (`app/scope/[domain]/loading.tsx`).
-  - `public/fuzz-found.png` — alert at an emerald beacon. Home: **scope-lookup IN SCOPE** verdict (`app/scope-lookup/results.tsx`).
-  - `public/fuzz-empty.png` — head tilt, faded trail. Home: **scope-lookup NO MATCH** verdict.
-  - `public/fuzz-sleep.png` — curled asleep, zZZ. Home: **auth outage page** ("sign-in is napping", `app/auth/error/page.tsx`).
-  - Source art generated via Higgsfield (nano_banana_2), backgrounds cut to transparent. Reuse on Discord/OG/stickers as needed.
+- **Mascot** — one rigged, animated SVG component, `FuzzSvg` (`app/_ui/fuzz-svg.tsx`): off-white + grey,
+  single emerald accent, no 3D. It is mood-driven (one `mood` per surface) and optionally `pettable`.
+  The pose PNGs it replaced (`fuzz-hunt/found/empty/sleep.png`) were deleted — do not reintroduce them.
+  Moods and their homes:
+  - `mood="sleep"` — curled asleep. **Auth outage** (`app/auth/error/page.tsx`).
+  - `mood="sniff"` — nose down, on the scent. **Scope-lookup loading** (`app/scope/[domain]/loading.tsx`); also home signals band.
+  - `mood="found"` — alert at an emerald beacon. **Scope-lookup IN SCOPE** (`app/scope-lookup/results.tsx`); also final CTA.
+  - `mood="idle"` — resting/head-tilt. **Scope-lookup NO MATCH**, MCP page, home comparison band, hero.
+  - `public/fuzz.png` — the only surviving raster: the small static hound mark in the footer (`app/layout.tsx`).
 
 ## Tokens
 

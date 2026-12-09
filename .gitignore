@@ -59,3 +59,6 @@ next-env.d.ts
 # personal study notes — never commit
 STUDY_MANUAL.md
 STUDY_MANUAL.html
+
+# compiled binaries / tools (e.g. mcp-publisher)
+*.exe
