@@ -15,6 +15,7 @@ import { CompanyLogo } from '@/app/_ui/company-logo';
 import { ProgramNotes } from '@/app/_ui/program-notes';
 import { CommunityReports } from '@/app/_ui/community-reports';
 import { ScopeColumn, Tag } from './scope-columns';
+import { ScopeFilter } from './scope-filter';
 import { ProgramTimeline } from './timeline';
 import { ProgramSignalsStrip } from './program-signals';
 import { OpportunityBreakdown } from './opportunity-breakdown';
@@ -407,7 +408,9 @@ export default async function ProgramDetailPage({ params }: PageProps) {
             <CopyScope identifiers={inScopeIdentifiers} />
           </SectionHeading>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <ScopeColumn kind="in" items={inScope} />
+            <ScopeFilter items={inScope}>
+              <ScopeColumn kind="in" items={inScope} />
+            </ScopeFilter>
             <ScopeColumn kind="out" items={outOfScope} />
           </div>
         </div>

@@ -137,62 +137,66 @@ interface ScopeListProps {
 // in one glance" line — above it the wall of URLs stops being useful and the collapse wins.
 const SCOPE_LIST_INLINE_LIMIT = 10;
 
-function ScopeList({ items, kind, showTypeTag }: ScopeListProps) {
+// One scope row. Pure and client-safe (no server-only deps), so the client-side scope filter can
+// render matching rows with the exact same markup as the server-rendered grouped list.
+export function ScopeRow({ item: s, kind, showTypeTag, isLast }: { item: ScopeItem; kind: 'in' | 'out'; showTypeTag: boolean; isLast: boolean }) {
   const isIn = kind === 'in';
   const glyph = isIn ? '+' : '−';
   const glyphColor = isIn ? 'text-emerald-400' : 'text-neutral-400';
+  const href = scopeHref(s.identifier);
+  const scopeRoot = isIn ? wildcardRoot(s.identifier) : null;
+  const rowClass = `flex items-center gap-3 px-4 py-3 md:py-2.5 ${isLast ? '' : 'border-b border-neutral-900'} hover:bg-neutral-900/40 transition group`;
+  const display = shortenIdentifier(s.identifier);
+  const codeClass = `mono text-xs break-all flex-1 ${href ? 'text-neutral-200 group-hover:text-emerald-300' : 'text-neutral-300'}`;
+  const codeTitle = display === s.identifier ? undefined : s.identifier;
+  return (
+    <li className={rowClass}>
+      <span className={`mono text-sm ${glyphColor} shrink-0 w-3`}>{glyph}</span>
+      {href ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="flex-1 inline-flex items-center gap-2 min-w-0"
+          title={codeTitle}
+        >
+          <code className={codeClass}>{display}</code>
+          <ExternalIcon size={10} className="text-neutral-700 group-hover:text-emerald-400 shrink-0 transition" />
+        </a>
+      ) : (
+        <code title={codeTitle} className={codeClass}>{display}</code>
+      )}
+      {scopeRoot && (
+        <Link
+          href={`/scope/${encodeURIComponent(scopeRoot)}`}
+          prefetch={false}
+          className="mono text-[11px] uppercase tracking-widest text-neutral-400 hover:text-emerald-300 transition shrink-0 border border-neutral-800 hover:border-emerald-400/40 rounded px-1.5 py-0.5"
+          title={`See all programs touching ${scopeRoot}`}
+        >
+          scope
+        </Link>
+      )}
+      {showTypeTag && (
+        <span className="mono text-[11px] uppercase tracking-widest text-neutral-400 shrink-0">{s.assetType}</span>
+      )}
+      {s.severity && (
+        <span className="mono text-[11px] uppercase tracking-widest text-neutral-400 shrink-0">· {s.severity}</span>
+      )}
+    </li>
+  );
+}
 
+function ScopeList({ items, kind, showTypeTag }: ScopeListProps) {
+  const isIn = kind === 'in';
   const overflow = Math.max(0, items.length - SCOPE_LIST_INLINE_LIMIT);
   const inline = overflow > 0 ? items.slice(0, SCOPE_LIST_INLINE_LIMIT) : items;
   const rest = overflow > 0 ? items.slice(SCOPE_LIST_INLINE_LIMIT) : [];
 
-  const renderRow = (s: ScopeItem, isLast: boolean) => {
-    const href = scopeHref(s.identifier);
-    const scopeRoot = isIn ? wildcardRoot(s.identifier) : null;
-    const rowClass = `flex items-center gap-3 px-4 py-3 md:py-2.5 ${isLast ? '' : 'border-b border-neutral-900'} hover:bg-neutral-900/40 transition group`;
-    const display = shortenIdentifier(s.identifier);
-    const codeClass = `mono text-xs break-all flex-1 ${href ? 'text-neutral-200 group-hover:text-emerald-300' : 'text-neutral-300'}`;
-    const codeTitle = display === s.identifier ? undefined : s.identifier;
-    return (
-      <li key={s.id} className={rowClass}>
-        <span className={`mono text-sm ${glyphColor} shrink-0 w-3`}>{glyph}</span>
-        {href ? (
-          <a
-            href={href}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="flex-1 inline-flex items-center gap-2 min-w-0"
-            title={codeTitle}
-          >
-            <code className={codeClass}>{display}</code>
-            <ExternalIcon size={10} className="text-neutral-700 group-hover:text-emerald-400 shrink-0 transition" />
-          </a>
-        ) : (
-          <code title={codeTitle} className={codeClass}>{display}</code>
-        )}
-        {scopeRoot && (
-          <Link
-            href={`/scope/${encodeURIComponent(scopeRoot)}`}
-            prefetch={false}
-            className="mono text-[11px] uppercase tracking-widest text-neutral-400 hover:text-emerald-300 transition shrink-0 border border-neutral-800 hover:border-emerald-400/40 rounded px-1.5 py-0.5"
-            title={`See all programs touching ${scopeRoot}`}
-          >
-            scope
-          </Link>
-        )}
-        {showTypeTag && (
-          <span className="mono text-[11px] uppercase tracking-widest text-neutral-400 shrink-0">{s.assetType}</span>
-        )}
-        {s.severity && (
-          <span className="mono text-[11px] uppercase tracking-widest text-neutral-400 shrink-0">· {s.severity}</span>
-        )}
-      </li>
-    );
-  };
-
   return (
     <ul className={`border border-neutral-900 rounded-lg overflow-hidden bg-neutral-950/40 ${isIn ? '' : 'opacity-80'}`}>
-      {inline.map((s, i) => renderRow(s, i === inline.length - 1 && overflow === 0))}
+      {inline.map((s, i) => (
+        <ScopeRow key={s.id} item={s} kind={kind} showTypeTag={showTypeTag} isLast={i === inline.length - 1 && overflow === 0} />
+      ))}
       {overflow > 0 && (
         <li>
           <details className="group/details">
@@ -203,7 +207,9 @@ function ScopeList({ items, kind, showTypeTag }: ScopeListProps) {
               <span className="hidden group-open/details:inline">hide <span className="text-neutral-200 tabular-nums">{overflow}</span> more</span>
             </summary>
             <ul>
-              {rest.map((s, i) => renderRow(s, i === rest.length - 1))}
+              {rest.map((s, i) => (
+                <ScopeRow key={s.id} item={s} kind={kind} showTypeTag={showTypeTag} isLast={i === rest.length - 1} />
+              ))}
             </ul>
           </details>
         </li>
