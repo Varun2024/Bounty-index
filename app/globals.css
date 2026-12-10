@@ -426,6 +426,10 @@ html.light .hdb-item { color: rgba(10, 10, 11, 0.9); }
 .cta-arrow .arrow { display: inline-block; transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1); }
 .cta-arrow:hover .arrow { transform: translateX(4px); }
 
+/* Horizontally scrollable strips (e.g. the sticky section nav on narrow screens) without a visible bar */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 /* Row lift + emerald edge */
 .row-lift { transition: background-color 150ms, transform 200ms; }
 .row-lift:hover { background-color: rgba(23, 23, 23, 0.6); }

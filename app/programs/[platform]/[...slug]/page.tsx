@@ -20,6 +20,7 @@ import { ProgramSignalsStrip } from './program-signals';
 import { OpportunityBreakdown } from './opportunity-breakdown';
 import { RealPayouts } from './real-payouts';
 import { INDIVIDUAL_MIN_N, countDisclosedAmounts } from '@/lib/disclosed';
+import { opportunityScore } from '@/lib/opportunity';
 import { ScopeMixBar } from './scope-mix-bar';
 import { SimilarPrograms } from './similar-programs';
 import { CopyScope } from './copy-scope';
@@ -150,6 +151,13 @@ export default async function ProgramDetailPage({ params }: PageProps) {
     .map(([type, count]) => ({ type, count }))
     .sort((a, b) => b.count - a.count);
   const inScopeIdentifiers = inScope.map((s) => s.identifier);
+  // Same score the OpportunityBreakdown panel shows — surfaced in the sticky nav so the verdict
+  // stays on screen at any scroll depth.
+  const huntScore = opportunityScore({
+    maxBounty: program.maxBounty,
+    offersBounty: program.offersBounty,
+    lastUpdatedAt: program.lastUpdatedAt,
+  }).total;
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.bountyindex.in';
   const encodedSlug = program.slug.split('/').map(encodeURIComponent).join('/');
@@ -333,7 +341,13 @@ export default async function ProgramDetailPage({ params }: PageProps) {
 
         <ProgramSignalsStrip snapshots={snapshots} />
 
-        <SectionNav hasPayouts={countDisclosedAmounts(disclosedReports) >= INDIVIDUAL_MIN_N} />
+        <SectionNav
+          hasPayouts={countDisclosedAmounts(disclosedReports) >= INDIVIDUAL_MIN_N}
+          programName={program.name}
+          programUrl={program.url}
+          programId={program.id}
+          huntScore={huntScore}
+        />
 
         <OpportunityBreakdown
           program={{
