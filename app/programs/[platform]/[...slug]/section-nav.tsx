@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ExternalIcon } from '@/app/_ui/icons';
 import { WatchStar } from '@/app/_ui/watch-button';
+import { huntScoreTone } from '@/lib/hunt-score-tone';
 
 // Order mirrors the page: derived signals (changes, community) lead, then scope, then notes.
 // Payouts is prepended when present (see below).
@@ -19,14 +20,6 @@ interface SectionNavProps {
   programUrl: string;
   programId: number;
   huntScore: number;
-}
-
-// Same tone ramp as the Hunt-score panel, so the sticky chip reads identically.
-function scoreTone(score: number): string {
-  if (score >= 75) return 'text-emerald-300';
-  if (score >= 50) return 'text-emerald-400/80';
-  if (score >= 25) return 'text-neutral-200';
-  return 'text-neutral-400';
 }
 
 // Sticky sub-nav that highlights the section currently in view AND carries the program's identity,
@@ -105,7 +98,7 @@ export function SectionNav({ hasPayouts = false, programName, programUrl, progra
             title="Hunt score — how we rank the index"
           >
             <span className="text-neutral-400 text-[10px] uppercase tracking-widest">hunt</span>
-            <span className={scoreTone(huntScore)}>{huntScore}</span>
+            <span className={huntScoreTone(huntScore)}>{huntScore}</span>
           </span>
           <WatchStar programId={programId} />
           <a

@@ -93,7 +93,9 @@ export function opportunityScoreSql(): SQL<number> {
 
 // Self-check — run with `npx tsx lib/opportunity.ts` if you touch the formula.
 // Kept dependency-free so it works even when the DB is offline.
-if (require.main === module) {
+// Guard the node-only globals: this module is imported by client components (indirectly), and an
+// unguarded `require.main === module` throws `module is not defined` in the browser bundle.
+if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module) {
   const now = new Date('2026-01-01T00:00:00Z');
   const cases: Array<[ScoreInput, string, (b: OpportunityBreakdown) => boolean]> = [
     [{ maxBounty: null, offersBounty: false, lastUpdatedAt: null }, 'empty', (b) => b.total === 0],

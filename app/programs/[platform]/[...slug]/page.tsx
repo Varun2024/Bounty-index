@@ -21,6 +21,8 @@ import { OpportunityBreakdown } from './opportunity-breakdown';
 import { RealPayouts } from './real-payouts';
 import { INDIVIDUAL_MIN_N, countDisclosedAmounts } from '@/lib/disclosed';
 import { opportunityScore } from '@/lib/opportunity';
+import { huntScoreTone } from '@/lib/hunt-score-tone';
+import { InfoHint } from '@/app/_ui/info-hint';
 import { ScopeMixBar } from './scope-mix-bar';
 import { SimilarPrograms } from './similar-programs';
 import { CopyScope } from './copy-scope';
@@ -297,15 +299,28 @@ export default async function ProgramDetailPage({ params }: PageProps) {
                 hero row; scope / safe harbor / response follow as compact supporting rows. */}
             <div className="w-full">
               <div className="rounded-xl border border-neutral-800 bg-neutral-950/60 overflow-hidden">
-                <div className="px-4 py-4 border-b border-neutral-800 bg-neutral-900/50">
-                  <dt className="mono text-[11px] uppercase tracking-widest text-neutral-400">{payoutFactLabel}</dt>
-                  <dd className="mono text-xl md:text-2xl text-emerald-300 tabular-nums mt-1.5 leading-tight break-words">
-                    {payout ? (
-                      <span title="Stated by the program. A ceiling, not a typical or guaranteed payout.">{payout.value}</span>
-                    ) : (
-                      <span className="text-neutral-400 text-lg">no bounty</span>
-                    )}
-                  </dd>
+                {/* Two scan-first numbers lead the card: the stated reward, and our hunt score —
+                    the derived verdict. The full score breakdown sits a short scroll below. */}
+                <div className="px-4 py-4 border-b border-neutral-800 bg-neutral-900/50 flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <dt className="mono text-[11px] uppercase tracking-widest text-neutral-400">{payoutFactLabel}</dt>
+                    <dd className="mono text-xl md:text-2xl text-emerald-300 tabular-nums mt-1.5 leading-tight break-words">
+                      {payout ? (
+                        <span title="Stated by the program. A ceiling, not a typical or guaranteed payout.">{payout.value}</span>
+                      ) : (
+                        <span className="text-neutral-400 text-lg">no bounty</span>
+                      )}
+                    </dd>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <dt className="mono text-[11px] uppercase tracking-widest text-neutral-400 inline-flex items-center gap-1 justify-end">
+                      <a href="#hunt" className="hover:text-emerald-300 transition">hunt score</a>
+                      <InfoHint label="What the hunt score means" side="top" align="end">
+                        how we rank the index, not an estimate of what you&rsquo;ll earn
+                      </InfoHint>
+                    </dt>
+                    <dd className={`mono text-xl md:text-2xl tabular-nums mt-1.5 leading-tight ${huntScoreTone(huntScore)}`}>{huntScore}</dd>
+                  </div>
                 </div>
                 <dl className="divide-y divide-neutral-800">
                   <KeyFact label="scope">
@@ -349,14 +364,16 @@ export default async function ProgramDetailPage({ params }: PageProps) {
           huntScore={huntScore}
         />
 
-        <OpportunityBreakdown
-          program={{
-            maxBounty: program.maxBounty,
-            offersBounty: program.offersBounty,
-            lastUpdatedAt: program.lastUpdatedAt,
-            firstSeenAt: program.firstSeenAt,
-          }}
-        />
+        <div id="hunt" className="scroll-mt-28">
+          <OpportunityBreakdown
+            program={{
+              maxBounty: program.maxBounty,
+              offersBounty: program.offersBounty,
+              lastUpdatedAt: program.lastUpdatedAt,
+              firstSeenAt: program.firstSeenAt,
+            }}
+          />
+        </div>
 
         <RealPayouts
           reports={disclosedReports}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { opportunityScore, WEIGHTS } from '@/lib/opportunity';
+import { huntScoreTone } from '@/lib/hunt-score-tone';
 import { ProgramBadges } from '@/app/_ui/program-badges';
 import { InfoHint } from '@/app/_ui/info-hint';
 
@@ -21,11 +22,7 @@ interface AxisRowProps {
 
 export function OpportunityBreakdown({ program }: OpportunityBreakdownProps) {
   const b = opportunityScore(program);
-  const tone =
-    b.total >= 75 ? 'text-emerald-300'
-      : b.total >= 50 ? 'text-emerald-400/80'
-        : b.total >= 25 ? 'text-neutral-200'
-          : 'text-neutral-400';
+  const tone = huntScoreTone(b.total);
 
   return (
     <section className="mt-10 border border-neutral-900 rounded-xl bg-neutral-950/50 reveal reveal-delay-1">
