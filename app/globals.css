@@ -245,6 +245,11 @@ html:not(.dark) .dark-stage {
 html, body {
   background: var(--background);
   color: var(--foreground);
+  /* Clip horizontal overflow at the root so an absolutely-positioned decoration near a right edge
+     (e.g. the info-hint tooltip) can't create a page-wide x-scrollbar on narrow screens. `clip`
+     (not `hidden`) does not establish a scroll container, so sticky headers/nav keep working;
+     elements that must scroll sideways own their own overflow context. */
+  overflow-x: clip;
 }
 
 body {
@@ -265,7 +270,7 @@ body {
 .info-hint__btn:hover { color: var(--accent); }
 .info-hint__pop {
   position: absolute;
-  width: max-content; max-width: 250px;
+  width: max-content; max-width: min(250px, calc(100vw - 24px));
   background: var(--color-neutral-950);
   color: var(--color-neutral-200);
   border: 1px solid var(--border);
@@ -297,6 +302,17 @@ body {
 .info-hint:hover .info-hint__pop--end,
 .info-hint:focus-within .info-hint__pop--start,
 .info-hint:focus-within .info-hint__pop--end { transform: translateY(0); }
+
+/* On narrow screens a 250px start-aligned tooltip opening rightward from a mid-screen trigger runs
+   off the edge (then gets clipped by the root overflow-x: clip). Center start-tooltips on their
+   trigger instead, where they fit. End-aligned tooltips already open leftward, so leave them. */
+@media (max-width: 640px) {
+  .info-hint__pop--start { left: 50%; right: auto; }
+  .info-hint__pop--start.info-hint__pop--top { transform: translateX(-50%) translateY(4px); }
+  .info-hint__pop--start.info-hint__pop--bottom { transform: translateX(-50%) translateY(-4px); }
+  .info-hint:hover .info-hint__pop--start,
+  .info-hint:focus-within .info-hint__pop--start { transform: translateX(-50%) translateY(0); }
+}
 
 ::selection { background: rgba(52, 211, 153, 0.25); color: var(--foreground); }
 
