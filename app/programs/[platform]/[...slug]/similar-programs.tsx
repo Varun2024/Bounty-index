@@ -10,7 +10,7 @@ interface SimilarProgramsProps {
 export function SimilarPrograms({ items }: SimilarProgramsProps) {
   if (!items.length) return null;
   return (
-    <section className="mt-10">
+    <section id="similar" className="mt-10 scroll-mt-28">
       <SectionHeading title="Similar programs">
         <span className="mono text-[11px] uppercase tracking-widest text-neutral-400">
           by shared scope

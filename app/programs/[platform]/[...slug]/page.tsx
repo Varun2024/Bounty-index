@@ -359,6 +359,7 @@ export default async function ProgramDetailPage({ params }: PageProps) {
 
         <SectionNav
           hasPayouts={countDisclosedAmounts(disclosedReports) >= INDIVIDUAL_MIN_N}
+          hasSimilar={similar.length > 0}
           programName={program.name}
           programUrl={program.url}
           programId={program.id}

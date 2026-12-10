@@ -5,17 +5,9 @@ import { ExternalIcon } from '@/app/_ui/icons';
 import { WatchStar } from '@/app/_ui/watch-button';
 import { huntScoreTone } from '@/lib/hunt-score-tone';
 
-// Order mirrors the page: derived signals (changes, community) lead, then scope, then notes.
-// Payouts is prepended when present (see below).
-const BASE_SECTIONS = [
-  { id: 'changes', label: 'Changes' },
-  { id: 'community', label: 'Community' },
-  { id: 'scope', label: 'Scope' },
-  { id: 'notes', label: 'Notes' },
-] as const;
-
 interface SectionNavProps {
   hasPayouts?: boolean;
+  hasSimilar?: boolean;
   programName: string;
   programUrl: string;
   programId: number;
@@ -27,10 +19,19 @@ interface SectionNavProps {
 // (with its own CTA) scrolls away, "open program" / watch / the score stay one tap off every scroll
 // depth instead of forcing a scroll back to the top. The Payouts anchor only appears when the
 // program has a Real-payouts card (N>=3), so the nav never links to a missing section.
-export function SectionNav({ hasPayouts = false, programName, programUrl, programId, huntScore }: SectionNavProps) {
+export function SectionNav({ hasPayouts = false, hasSimilar = false, programName, programUrl, programId, huntScore }: SectionNavProps) {
+  // Order mirrors the page: payouts, then derived signals, scope, similar programs, notes. Payouts
+  // and Similar only appear when those sections actually render, so the nav never links to nothing.
   const sections = useMemo(
-    () => (hasPayouts ? [{ id: 'payouts', label: 'Payouts' }, ...BASE_SECTIONS] : [...BASE_SECTIONS]),
-    [hasPayouts],
+    () => [
+      ...(hasPayouts ? [{ id: 'payouts', label: 'Payouts' }] : []),
+      { id: 'changes', label: 'Changes' },
+      { id: 'community', label: 'Community' },
+      { id: 'scope', label: 'Scope' },
+      ...(hasSimilar ? [{ id: 'similar', label: 'Similar' }] : []),
+      { id: 'notes', label: 'Notes' },
+    ],
+    [hasPayouts, hasSimilar],
   );
   const [active, setActive] = useState<string>(sections[0].id);
 
