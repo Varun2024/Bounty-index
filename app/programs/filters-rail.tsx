@@ -88,8 +88,9 @@ export function FiltersRail({ platforms, assetTypes, filters }: FiltersRailProps
 
       {/* Zone 1 — saved sets. Text search lives in the command palette (press / or ⌘K),
           which filters by the same ?q=, so the rail doesn't duplicate it. */}
-      <div className="mt-5">
+      <div className="mt-5 space-y-2">
         <SavedFiltersSection />
+        <AlertOnFilterLink filters={filters} />
       </div>
 
       {/* Zone 2 — narrow: multi-select (chips), single-select scales (segmented), signals (switches). */}
@@ -182,6 +183,33 @@ export function FiltersRail({ platforms, assetTypes, filters }: FiltersRailProps
         </FilterGroup>
       </div>
     </aside>
+  );
+}
+
+// Turn the current filter into a Discord filter subscription. Only offered when the filter carries
+// a sub-relevant constraint (platform / asset type / min reward / safe harbor) — the dimensions a
+// filter-sub predicate supports. Carries them to /settings/discord, which prefills the create form.
+function AlertOnFilterLink({ filters }: { filters: ProgramFilters }) {
+  const hasConstraint =
+    (filters.platform?.length ?? 0) > 0 ||
+    (filters.assetType?.length ?? 0) > 0 ||
+    Boolean(filters.minReward) ||
+    Boolean(filters.safeHarbor);
+  if (!hasConstraint) return null;
+
+  const p = new URLSearchParams();
+  if (filters.platform?.length) p.set('platform', filters.platform.join(','));
+  if (filters.assetType?.length) p.set('assetType', filters.assetType.join(','));
+  if (filters.minReward) p.set('minReward', String(filters.minReward));
+  if (filters.safeHarbor) p.set('safeHarbor', '1');
+
+  return (
+    <Link
+      href={`/settings/discord?${p.toString()}#filter-subs`}
+      className="focus-ring mono text-[11px] w-full px-2 py-1.5 border border-dashed border-neutral-800 text-neutral-400 hover:text-emerald-300 hover:border-emerald-400/40 rounded transition flex items-center justify-center gap-1.5"
+    >
+      alert me on this filter →
+    </Link>
   );
 }
 

@@ -3,12 +3,16 @@
 import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { db } from '@/lib/db/client';
-import { discordWebhooks, programs, userWatchlist } from '@/lib/db/schema';
+import { discordWebhooks, discordFilterSubs, programs, userWatchlist } from '@/lib/db/schema';
 import { validateDiscordWebhookUrl } from '@/lib/discord';
+import { sanitizeFilterJson, isEmptyFilter, describeFilter, filterToParams, type FilterSubFilter } from '@/lib/discord-filter';
 import { requireUserId } from './require-user';
 
 // Soft limit per user (hard limit at 100 enforced below).
 const MAX_WEBHOOKS_PER_USER = 100;
+// Filter-subs fan out (one sub can match dozens of programs per run), so the cap is far lower
+// than per-program subs. Hard cap enforced on create.
+const MAX_FILTER_SUBS_PER_USER = 25;
 const LABEL_MAX = 60;
 const TOP_PAYING_COUNT = 10;
 
@@ -300,4 +304,101 @@ export async function testWebhook(id: number): Promise<{ ok: true } | { ok: fals
     return { ok: false, error: `Discord returned ${res.status}, webhook likely deleted. Row marked broken.` };
   }
   return { ok: false, error: `Discord returned ${res.status}` };
+}
+
+// --- Filter subscriptions (Discord v2) --------------------------------------
+// A filter-sub is a predicate, not a fixed program. The cron matches it each run against the
+// run's changed / new programs and delivers one digest per webhook. See PLAN_DISCORD_V2.md.
+
+export interface UserFilterSubRow {
+  id: number;
+  label: string | null;
+  webhookUrlHint: string;
+  summary: string; // human description of the predicate
+  viewParams: string; // /programs query string for the matching view
+  newOnly: boolean;
+  lastDeliveredAt: string | null;
+  brokenAt: string | null;
+  createdAt: string;
+}
+
+export async function listMyFilterSubs(): Promise<UserFilterSubRow[]> {
+  const userId = await requireUserId();
+  if (!userId) return [];
+  const rows = await db
+    .select()
+    .from(discordFilterSubs)
+    .where(eq(discordFilterSubs.userId, userId))
+    .orderBy(discordFilterSubs.createdAt);
+
+  return rows.map((r) => {
+    // filterJson was sanitized on write; re-sanitize on read so a hand-edited DB row can't inject
+    // junk into the UI. Falls back to an empty predicate (new-only) if it somehow fails.
+    const filter = sanitizeFilterJson(r.filterJson) ?? ({} as FilterSubFilter);
+    return {
+      id: r.id,
+      label: r.label,
+      webhookUrlHint: maskWebhook(r.webhookUrl),
+      summary: describeFilter(filter, r.newOnly),
+      viewParams: filterToParams(filter).toString(),
+      newOnly: r.newOnly,
+      lastDeliveredAt: r.lastDeliveredAt?.toISOString() ?? null,
+      brokenAt: r.brokenAt?.toISOString() ?? null,
+      createdAt: r.createdAt.toISOString(),
+    };
+  });
+}
+
+export interface AddFilterSubInput {
+  webhookUrl: string;
+  filter: unknown; // untrusted; sanitized here
+  newOnly?: boolean;
+  label?: string | null;
+}
+
+export async function addFilterSub(
+  input: AddFilterSubInput,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const userId = await requireUserId();
+  if (!userId) return { ok: false, error: 'sign in first' };
+
+  const v = validateDiscordWebhookUrl(input.webhookUrl);
+  if (!v.ok || !v.normalized) return { ok: false, error: v.error ?? 'invalid url' };
+
+  const filter = sanitizeFilterJson(input.filter);
+  if (!filter) return { ok: false, error: 'invalid filter' };
+  const newOnly = input.newOnly === true;
+  // An empty predicate with no new-only flag matches every change on every run. Reject it.
+  if (isEmptyFilter(filter) && !newOnly) {
+    return { ok: false, error: 'pick at least one filter (platform, min reward, asset type, safe harbor) or turn on new-programs-only' };
+  }
+
+  const label = input.label?.trim().slice(0, LABEL_MAX) || null;
+
+  const [{ n }] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(discordFilterSubs)
+    .where(eq(discordFilterSubs.userId, userId));
+  if (n >= MAX_FILTER_SUBS_PER_USER) {
+    return { ok: false, error: `limit reached (${MAX_FILTER_SUBS_PER_USER} filter subscriptions)` };
+  }
+
+  await db.insert(discordFilterSubs).values({
+    userId,
+    webhookUrl: v.normalized,
+    label,
+    filterJson: filter,
+    newOnly,
+  });
+
+  revalidatePath('/settings/discord');
+  return { ok: true };
+}
+
+export async function removeFilterSub(id: number): Promise<void> {
+  const userId = await requireUserId();
+  if (!userId) throw new Error('sign in first');
+  if (!Number.isInteger(id) || id <= 0) throw new Error('invalid id');
+  await db.delete(discordFilterSubs).where(and(eq(discordFilterSubs.id, id), eq(discordFilterSubs.userId, userId)));
+  revalidatePath('/settings/discord');
 }
