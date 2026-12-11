@@ -208,7 +208,7 @@ function AlertOnFilterLink({ filters }: { filters: ProgramFilters }) {
       href={`/settings/discord?${p.toString()}#filter-subs`}
       className="focus-ring mono text-[11px] w-full px-2 py-1.5 border border-dashed border-neutral-800 text-neutral-400 hover:text-emerald-300 hover:border-emerald-400/40 rounded transition flex items-center justify-center gap-1.5"
     >
-      🔔 alert me on this filter →
+      alert me on this filter →
     </Link>
   );
 }
