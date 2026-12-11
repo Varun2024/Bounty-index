@@ -17,6 +17,10 @@ export interface ProgramFilters {
   sort?: 'newest' | 'reward' | 'name' | 'opportunity' | 'disclosed';
   page?: number;
   pageSize?: number;
+  // Internal (not a URL param): restrict results to these program ids. Used by Discord v2
+  // filter-sub matching to run the same WHERE builder against only this run's changed/new
+  // programs. Empty/undefined means no restriction.
+  ids?: number[];
 }
 
 // Shape of the payload we write in lib/ingest/bounty-targets.ts::buildSnapshotPayload.

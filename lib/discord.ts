@@ -135,6 +135,46 @@ export function formatDiffEmbed(diff: SnapshotDiff, ctx: FormatCtx): DiscordEmbe
   };
 }
 
+// --- Digest embed (filter subscriptions, v2) --------------------------------
+
+export interface DigestProgram {
+  name: string;
+  platformLabel: string;
+  url: string; // absolute detail URL
+  isNew: boolean; // first-seen this run
+  summary?: string; // change summary for non-new matches (e.g. "+3 added · reward $50k → $75k")
+}
+
+const DIGEST_MAX_LINES = 10;
+const DIGEST_NAME_MAX = 48;
+
+// One message summarizing all of a webhook's matches for a run. This is the mandatory delivery mode
+// for filter-subs: a single sub can match dozens of programs on a big ingest day, and one POST per
+// match would blow the cron's 300s budget. See PLAN_DISCORD_V2.md.
+export function formatDigestEmbed(
+  programs: DigestProgram[],
+  ctx: { label?: string | null; viewUrl?: string },
+): DiscordEmbed {
+  const total = programs.length;
+  const shown = programs.slice(0, DIGEST_MAX_LINES);
+  const lines = shown.map((p) => {
+    const tag = p.isNew ? '🆕 new' : (p.summary || 'changed');
+    return `• [${truncate(p.name, DIGEST_NAME_MAX)}](${p.url}) · ${p.platformLabel} · ${tag}`;
+  });
+  if (total > DIGEST_MAX_LINES) lines.push(`…and ${total - DIGEST_MAX_LINES} more`);
+  if (ctx.viewUrl) lines.push(`\n[See all matches →](${ctx.viewUrl})`);
+
+  const labelSuffix = ctx.label ? ` · ${ctx.label}` : '';
+  return {
+    title: `${total} program${total === 1 ? '' : 's'} match your filter${labelSuffix}`,
+    description: lines.join('\n'),
+    color: COLOR_ADD,
+    timestamp: new Date().toISOString(),
+    author: { name: 'bounty.index · filter alert' },
+    footer: { text: 'bountyindex.in · one digest per ingest' },
+  };
+}
+
 // --- Delivery ---------------------------------------------------------------
 
 export interface DeliveryResult {
@@ -211,6 +251,25 @@ if (require.main === module) {
   // eslint-disable-next-line no-console
   console.log(`${ok ? 'ok ' : 'FAIL'} embed format`, JSON.stringify(embed).slice(0, 200) + '...');
   if (!ok) process.exit(1);
+
+  // Digest embed: 12 matches (1 new, rest changed) → title counts all, body shows 10 + "2 more".
+  const digestInput: DigestProgram[] = Array.from({ length: 12 }, (_, i) => ({
+    name: `Program ${i}`,
+    platformLabel: 'HackerOne',
+    url: `https://bountyindex.in/programs/hackerone/program-${i}`,
+    isNew: i === 0,
+    summary: i === 0 ? undefined : '+2 added',
+  }));
+  const digest = formatDigestEmbed(digestInput, { label: '#radar', viewUrl: 'https://bountyindex.in/programs?platform=hackerone' });
+  const digestLines = (digest.description ?? '').split('\n').filter(Boolean);
+  const digestOk =
+    digest.title === '12 programs match your filter · #radar' &&
+    digest.color === COLOR_ADD &&
+    (digest.description ?? '').includes('🆕 new') &&
+    (digest.description ?? '').includes('…and 2 more') &&
+    (digest.description ?? '').includes('See all matches');
+  console.log(`${digestOk ? 'ok ' : 'FAIL'} digest format (${digestLines.length} lines)`);
+  if (!digestOk) process.exit(1);
   // eslint-disable-next-line no-console
   console.log('all discord cases passed');
 }

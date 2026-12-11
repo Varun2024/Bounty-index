@@ -150,8 +150,30 @@ P1 and don't build the matching engine.
 - No per-sub schedule / quiet hours. One digest per ingest run, take it or leave it.
 - No arbitrary boolean filter logic (AND of the existing dimensions only, matching the `/programs` UI).
 
+## Status
+
+- **P1 (model + create/manage): built 2026-12-11.** `discord_filter_subs` table (migration 002,
+  pre-existing) + `ProgramFilters.ids` passthrough in `listProgramsDb`. Server actions
+  `addFilterSub` / `listMyFilterSubs` / `removeFilterSub` (auth-gated, SSRF-validated URL, Zod-
+  sanitized `filter_json`, empty-filter rejection, hard cap 25). UI: filter-subs section on
+  `/settings/discord` (create via pasted URL + chips/toggles, pre-save test, list + remove) and an
+  "alert me on this filter" entry from the `/programs` rail that prefills it.
+- **P2 (delivery + digest): built 2026-12-11.** `formatDigestEmbed` (pure + self-check),
+  `lib/ingest/deliver-filter-alerts.ts` (match per sub via the shared WHERE builder, group by URL,
+  one digest POST, idempotent via snapshot-derived candidate set, broken handling), wired into the
+  cron tail after `deliverDiscordAlerts`. **Live-verified 2026-12-11** via
+  `scripts/smoke-filter-alerts.ts`: sample digest POST → 204, and a real `deliverFilterAlerts(14d)`
+  run delivered a live-data digest (matchedSubs:1, webhooksPosted:1, ok:1) and cleaned up its temp
+  sub. Migration 002 confirmed applied against the Neon DB. P2 exit gate met.
+- **P3: not started** (new_only is already a first-class toggle; instant mode + richer digest lines
+  deferred).
+
 ## Decision log
 
+- 2026-12-11: Built P1+P2. Reused `listProgramsDb` via a new uncached `matchProgramsByFilter`
+  export (no parallel predicate engine); digest groups by webhook URL and dedupes programs across a
+  URL's subs; idempotency rides the snapshot-derived candidate set, not a per-sub timestamp alone.
+  `filter_json` sanitized with Zod at the action boundary (becomes a SQL WHERE clause).
 - 2026-10-27: Scoped v2 after the setup-friction fixes shipped and Discord became the top surface.
   Chose to reuse the `/programs` `ProgramFilters` WHERE builder for matching (no parallel predicate
   engine), store filters as structured JSON not query strings, and make digest the mandatory

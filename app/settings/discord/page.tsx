@@ -3,12 +3,20 @@ import { auth } from '@/auth';
 import { db } from '@/lib/db/client';
 import { programs, userWatchlist } from '@/lib/db/schema';
 import { eq, sql } from 'drizzle-orm';
-import { listMyWebhooks } from '@/app/actions/discord';
+import { listMyWebhooks, listMyFilterSubs } from '@/app/actions/discord';
 import { AddWebhookForm } from './add-webhook-form';
 import { WebhookRow } from './webhook-row';
+import { FilterSubsSection } from './filter-subs-section';
+import { sanitizeFilterJson } from '@/lib/discord-filter';
 import { UnavailablePanel } from '@/app/_ui/unavailable-panel';
 
 export const dynamic = 'force-dynamic';
+
+// Mirrors the option sets on /programs (app/programs/page.tsx). Kept local to avoid a shared
+// module for two short arrays; the filter-sub form only needs them to render chips, and matching
+// rides on the live program.platform / scope.asset_type values, not this list.
+const PLATFORMS = ['hackerone', 'bugcrowd', 'intigriti', 'yeswehack', 'federacy', 'immunefi', 'hackenproof'];
+const ASSET_TYPES = ['url', 'wildcard', 'api', 'android', 'ios', 'source_code', 'hardware', 'smart_contract'];
 
 export const metadata: Metadata = {
   title: 'Discord alerts · Bounty Index',
@@ -17,7 +25,18 @@ export const metadata: Metadata = {
 };
 
 interface PageProps {
-  searchParams: Promise<{ program?: string }>;
+  searchParams: Promise<{
+    program?: string;
+    platform?: string | string[];
+    assetType?: string | string[];
+    minReward?: string | string[];
+    safeHarbor?: string | string[];
+  }>;
+}
+
+function toArray(v: string | string[] | undefined): string[] {
+  if (!v) return [];
+  return Array.isArray(v) ? v : v.split(',').filter(Boolean);
 }
 
 export default async function DiscordSettingsPage({ searchParams }: PageProps) {
@@ -25,8 +44,21 @@ export default async function DiscordSettingsPage({ searchParams }: PageProps) {
   const userId = session?.user?.id ?? null;
   const signedIn = Boolean(userId);
 
-  const { program: programParam } = await searchParams;
+  const sp = await searchParams;
+  const programParam = sp.program;
   const prefillProgramId = programParam ? Number(programParam) : null;
+
+  // Prefill the filter-sub form when arriving from a /programs filter view (carried as the same
+  // query params). sanitize at the boundary; a junk query string just yields an empty prefill.
+  const rawMin = Array.isArray(sp.minReward) ? sp.minReward[0] : sp.minReward;
+  const minRewardNum = rawMin ? Number(rawMin) : undefined;
+  const prefillFilter =
+    sanitizeFilterJson({
+      platform: toArray(sp.platform),
+      assetType: toArray(sp.assetType),
+      minReward: Number.isFinite(minRewardNum) && (minRewardNum ?? 0) > 0 ? Math.floor(minRewardNum as number) : undefined,
+      safeHarbor: (Array.isArray(sp.safeHarbor) ? sp.safeHarbor[0] : sp.safeHarbor) === '1',
+    }) ?? {};
 
   // Prefill is public program data, so fetch it even for signed-out visitors: someone who
   // arrived from a program page should see it prefilled rather than re-search after sign-in.
@@ -44,6 +76,7 @@ export default async function DiscordSettingsPage({ searchParams }: PageProps) {
 
   // ponytail: null means the DB read failed (Neon quota etc). Distinguish from empty [].
   const rows = signedIn ? await listMyWebhooks().catch(() => null) : null;
+  const filterSubs = signedIn ? await listMyFilterSubs().catch(() => null) : null;
 
   const watchlistCount =
     userId !== null
@@ -170,6 +203,16 @@ export default async function DiscordSettingsPage({ searchParams }: PageProps) {
           )}
         </section>
       )}
+
+      <div className="mt-12 pt-10 border-t border-neutral-900">
+        <FilterSubsSection
+          subs={filterSubs}
+          signedIn={signedIn}
+          platforms={PLATFORMS}
+          assetTypes={ASSET_TYPES}
+          prefillFilter={prefillFilter}
+        />
+      </div>
     </div>
   );
 }

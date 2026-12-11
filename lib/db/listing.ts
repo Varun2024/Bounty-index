@@ -51,6 +51,7 @@ async function listProgramsDb(f: ProgramFilters = {}) {
     f.hasBounty ? eq(schema.programs.offersBounty, true) : undefined,
     f.minReward ? gte(schema.programs.maxBounty, f.minReward) : undefined,
     f.safeHarbor ? and(isNotNull(schema.programs.safeHarbor), ne(schema.programs.safeHarbor, 'none')) : undefined,
+    f.ids?.length ? inArray(schema.programs.id, f.ids) : undefined,
   );
 
   let programIdsByAsset: number[] | null = null;
@@ -343,6 +344,13 @@ export const listPrograms = degradable(
   ['listPrograms'],
   'listPrograms',
 );
+// Uncached, no-fallback direct query. Discord v2 filter-sub matching needs the live DB (not the
+// 300s-cached public read) and the `ids` restriction, which the upstream fallback can't honor.
+// Intentionally not `degradable`: if the DB is down during a cron run, skip filter alerts rather
+// than match against stale/reconstructed data.
+export async function matchProgramsByFilter(f: ProgramFilters) {
+  return listProgramsDb(f);
+}
 export const getProgramsByIds = degradable(getProgramsByIdsDb, getProgramsByIdsFallback, ['getProgramsByIds'], 'getProgramsByIds');
 export const getProgramBySlug = degradable(getProgramBySlugDb, getProgramBySlugFallback, ['getProgramBySlug'], 'getProgramBySlug');
 export const findByDomain = degradable(findByDomainDb, findByDomainFallback, ['findByDomain'], 'findByDomain');

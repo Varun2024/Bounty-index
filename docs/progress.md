@@ -12,6 +12,14 @@ New entries at the top. One entry per shipped feature or notable decision. Keep 
 
 ---
 
+## 2026-12-11 — Discord alerts v2: filter subscriptions + digest
+
+Built P1+P2 of `PLAN_DISCORD_V2.md`. v1 was a bookmark-pinger (subscribe programs you already know); v2 adds a **market radar**: subscribe a *predicate* (platform / min reward / asset type / safe harbor, plus a new-programs-only toggle) and get pinged the moment any program starts matching — including ones that launch that day. Matching reuses the exact `/programs` WHERE builder (new `ProgramFilters.ids` passthrough + an uncached `matchProgramsByFilter`), so a sub matches precisely what the user would browse. Delivery is **digest-mode only**: one POST per webhook per run summarizing all matches, which is what keeps a fan-out sub (dozens of matches on a big ingest day) inside the 300s cron cap. `filter_json` is Zod-sanitized at the server-action boundary since it becomes a SQL WHERE clause; empty-filter firehoses rejected at create; hard cap 25 subs/user. Entry points: a filter-subs section on `/settings/discord` and an "alert me on this filter" link from the `/programs` rail that prefills it. Live-verified against a real Discord webhook: sample digest POST → 204 and a real `deliverFilterAlerts(14d)` run delivered a live-data digest (30 HackerOne matches) and self-cleaned; migration 002 confirmed applied. Shipped.
+
+**For blog:** reusing your list page's query builder as the matching engine for saved-search alerts — why a second predicate evaluator is the bug you don't write, and how digest-mode delivery is a cron-budget decision, not a UX nicety.
+
+---
+
 ## Current phase
 
 **Moat P1–P4 + C1 shipped, 7-platform coverage, MCP server (14 tools / 3 prompts / 1 resource) live with usage logging, home redesign.** Distribution direction is now **decided**: public `/v1` REST API + zero-dep CLI, behind API-key auth, free tier — see `docs/plans/PLAN_CLI_API.md`. Chrome extension dropped; Burp/Caido plugin parked for a much later stage. Security audit queued as a separate track, to run after the API lands.
