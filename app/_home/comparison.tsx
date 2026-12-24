@@ -34,7 +34,7 @@ export function Comparison() {
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16 lg:items-center">
           <div className="reveal">
             <SectionEyebrow n="02" label="Why this exists" />
-            <h2 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight text-neutral-50">
+            <h2 className="mono mt-6 text-4xl md:text-5xl font-medium tracking-[-0.02em] text-neutral-50">
               Every alternative is <span className="text-neutral-400">fragmented.</span>
             </h2>
             {/* Rhetorical turn with real weight: the critique recedes (muted), the payoff lands bright

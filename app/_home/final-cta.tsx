@@ -16,7 +16,7 @@ export function FinalCTA({ s }: FinalCTAProps) {
           {/* Copy column */}
           <div className="text-center lg:text-left order-last lg:order-first">
             <SectionEyebrow n="04" label="Start hunting" />
-            <h2 className="mt-5 text-4xl md:text-6xl font-semibold tracking-tight text-neutral-50 leading-[1]">
+            <h2 className="mono mt-5 text-4xl md:text-5xl font-medium tracking-[-0.02em] text-neutral-50 leading-[1.02]">
               {s ? (
                 <>
                   <span className="mono tabular-nums bg-gradient-to-br from-emerald-200 to-emerald-500 bg-clip-text text-transparent">{s.bountyPrograms.toLocaleString()}</span> programs<br />

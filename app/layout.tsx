@@ -1,7 +1,19 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
+import { IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
+
+// The brand's monospace voice. The whole site is already mono-forward (labels, data, tables,
+// the index itself), but it rendered in the OS default (Menlo/Consolas). IBM Plex Mono makes the
+// "data tool / terminal" identity a deliberate, legible choice that holds up at the 10-11px label
+// sizes this UI leans on. One webfont only; body prose stays on the system sans stack.
+const plexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-plex-mono',
+  display: 'swap',
+});
 import { Logo } from './_ui/logo';
 import { GlobalKeyboard } from './_ui/global-keyboard';
 import { Toaster } from './_ui/toast';
@@ -119,7 +131,7 @@ function FooterLink({
 export default async function RootLayout({ children }: RootLayoutProps) {
   const config = await getSiteConfig();
   return (
-    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+    <html lang="en" className={`h-full antialiased ${plexMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>

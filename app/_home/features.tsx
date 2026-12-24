@@ -37,7 +37,7 @@ export function Features({ s }: FeaturesProps) {
       <div className="max-w-[1440px] mx-auto px-6 py-20 md:py-28">
         <div className="reveal">
           <SectionEyebrow n="03" label="What it does" />
-          <h2 className="mt-6 text-4xl md:text-5xl font-semibold tracking-tight text-neutral-50 max-w-2xl">
+          <h2 className="mono mt-6 text-4xl md:text-5xl font-medium tracking-[-0.02em] text-neutral-50 max-w-2xl">
             Start with the index.<br />
             <span className="text-neutral-400">Then track, compare, and catch every scope change.</span>
           </h2>

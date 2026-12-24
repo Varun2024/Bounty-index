@@ -27,7 +27,7 @@ export function Sponsors() {
           {/* Left: the pitch */}
           <div className="max-w-xl">
             <SectionEyebrow n="05" label="Sponsors" />
-            <h2 className="mt-3 text-3xl md:text-4xl font-semibold tracking-tight text-neutral-50">
+            <h2 className="mono mt-3 text-3xl md:text-4xl font-medium tracking-[-0.02em] text-neutral-50">
               Free, neutral, and staying that way.
             </h2>
             <p className="mt-4 text-lg text-neutral-300 leading-snug">

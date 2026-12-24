@@ -43,7 +43,7 @@ export function Hero({ s, top, mcpRequests, fuzzLines }: HeroProps) {
             )}
           </p>
 
-          <h1 className="lg:mt-6 lowercase text-[2.75rem] sm:text-5xl lg:text-6xl xl:text-[4rem] font-medium tracking-[-0.035em] leading-[0.95] text-neutral-50">
+          <h1 className="mono lg:mt-6 lowercase text-[2.5rem] sm:text-[2.9rem] lg:text-[3.4rem] xl:text-[3.9rem] font-medium tracking-[-0.03em] leading-[0.98] text-neutral-50">
             every <span className="text-neutral-400">public bounty program,</span> one{' '}
             <span className="bg-gradient-to-br from-emerald-200 to-emerald-500 bg-clip-text text-transparent">index.</span>
           </h1>

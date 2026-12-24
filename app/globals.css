@@ -40,7 +40,7 @@
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 }
 
 /* Light-mode palette. Invert the neutral scale so every bg-neutral-950 /
@@ -256,7 +256,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; }
+.mono { font-family: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; }
 
 /* Info-hint: a muted (i) whose explanation appears on hover/focus, keeping disclaimer microcopy off
    the layout. The tooltip is a small surface card; it opens above by default, aligned so it clears
