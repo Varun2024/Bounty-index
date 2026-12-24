@@ -191,7 +191,9 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((p) => (
+                {rows.map((p) => {
+                  const { total: hunt } = opportunityScore(p);
+                  return (
                   <tr
                     key={p.id}
                     data-row-href={`/programs/${p.platform}/${p.slug}`}
@@ -209,6 +211,8 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
                         <p className="mono text-[11px] text-neutral-400 mt-0.5 md:hidden">
                           {platformLabel(p.platform)}
                           {p.offersBounty ? <span className="text-emerald-400/80"> · bounty</span> : <span className="text-neutral-400"> · vdp</span>}
+                          {' · '}
+                          <span className={huntTextTone(hunt)} title={`Hunt score ${hunt}/100 — the signal this list is sorted by`}>hunt {hunt}</span>
                         </p>
                         {(p.handle && p.handle !== p.slug) || p.inScopeCount > 0 ? (
                           <p className="mono text-[11px] text-neutral-400 mt-0.5 hidden md:block">
@@ -242,7 +246,7 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
                       </span>
                     </td>
                     <td className="hidden md:table-cell px-4 py-4 mono text-sm text-right tabular-nums">
-                      <OpportunityBadge program={p} />
+                      <OpportunityBadge total={hunt} />
                     </td>
                     <td className="px-4 md:px-5 py-4 mono text-sm text-right tabular-nums">
                       <span className={p.maxBounty ? 'text-neutral-100' : 'text-neutral-700'}>
@@ -260,7 +264,8 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
                       )}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -293,32 +298,28 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
   );
 }
 
-interface OpportunityBadgeProps {
-  program: {
-    maxBounty: number | null;
-    offersBounty: boolean;
-    lastUpdatedAt: Date | null;
-  };
+// Shared tone ramp for the Hunt score, used by the desktop badge and the mobile subline so the
+// colour means the same thing in both places.
+function huntTextTone(total: number): string {
+  return total >= 75
+    ? 'text-emerald-300'
+    : total >= 50
+      ? 'text-emerald-400/70'
+      : total >= 25
+        ? 'text-neutral-300'
+        : 'text-neutral-400';
+}
+function huntBarTone(total: number): string {
+  return total >= 75 ? 'bg-emerald-300' : total >= 50 ? 'bg-emerald-400/70' : total >= 25 ? 'bg-neutral-500' : 'bg-neutral-700';
 }
 
-function OpportunityBadge({ program }: OpportunityBadgeProps) {
-  const { total } = opportunityScore(program);
-  const tone =
-    total >= 75
-      ? 'text-emerald-300'
-      : total >= 50
-        ? 'text-emerald-400/70'
-        : total >= 25
-          ? 'text-neutral-300'
-          : 'text-neutral-400';
-  const bar =
-    total >= 75 ? 'bg-emerald-300' : total >= 50 ? 'bg-emerald-400/70' : total >= 25 ? 'bg-neutral-500' : 'bg-neutral-700';
+function OpportunityBadge({ total }: { total: number }) {
   // Number plus a tiny gauge so the flagship score reads as a level, not a bare digit.
   return (
     <span className="inline-flex flex-col items-end gap-1" title={`Hunt score ${total}/100 · a sort signal, not expected payout · see /how-scored`}>
-      <span className={tone}>{total}</span>
+      <span className={huntTextTone(total)}>{total}</span>
       <span className="block w-9 h-[3px] rounded-full bg-neutral-900 overflow-hidden">
-        <span className={`block h-full rounded-full ${bar}`} style={{ width: `${total}%` }} />
+        <span className={`block h-full rounded-full ${huntBarTone(total)}`} style={{ width: `${total}%` }} />
       </span>
     </span>
   );
