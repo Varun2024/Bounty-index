@@ -28,6 +28,8 @@
   <a href="https://www.producthunt.com/products/bounty-index?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-bounty-index" target="_blank" rel="noopener noreferrer"><img alt="Bounty Index on Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1218125&theme=dark&t=1786208999205"></a>
   &nbsp;
   <a href="https://launchleague.xyz/?product=bounty-index" target="_blank" rel="noopener noreferrer"><img alt="Launching on LaunchLeague" width="300" height="66" src="https://cdn.launchleague.xyz/site-images/badges/badge-dark.svg"></a>
+  &nbsp;
+  <a href="https://mcprush.com/to/bounty-index-mcp?ref=badge" target="_blank" rel="noopener noreferrer"><img alt="bounty.index MCP on mcprush" height="20" src="https://mcprush.com/badge/bounty-index-mcp/score.svg"></a>
 </p>
 
 <a href="https://www.bountyindex.in">
