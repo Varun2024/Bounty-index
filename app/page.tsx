@@ -5,7 +5,6 @@ import { Signals } from './_home/signals';
 import { Comparison } from './_home/comparison';
 import { Features } from './_home/features';
 import { Receipts } from './_home/receipts';
-import { FinalCTA } from './_home/final-cta';
 import { Sponsors } from './_home/sponsors';
 import { SectionOrnament } from './_home/shared';
 import { datasetLd, jsonLdScript } from '@/lib/structured-data';
@@ -16,7 +15,7 @@ import { buildFuzzLines } from '@/lib/fuzz-lines';
 // surface in the shared layout (UserMenu) is now client-hydrated — so the shell caches cleanly.
 export const revalidate = 3600;
 
-// Order is value-first: pitch → prove with live data → feature detail → why-not-them → trust → how → convert.
+// Order is value-first: pitch → prove with live data → feature detail → why-not-them → trust.
 export default async function Home() {
   const [s, top, changes, trending, mcpRequests, payoutDist, platformCounts] = await Promise.all([
     stats().catch(() => null),
@@ -48,7 +47,6 @@ export default async function Home() {
       <Comparison />
       <Receipts s={s} />
       <Sponsors />
-      <FinalCTA s={s} />
     </>
   );
 }

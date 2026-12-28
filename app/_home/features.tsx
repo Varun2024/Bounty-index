@@ -19,18 +19,6 @@ function AxisPreview({ label, pct }: { label: string; pct: number }) {
   );
 }
 
-// The four cards used to be display-only with a route hint. They're links now, so the
-// hint is a real destination (R-26). The secondary directory below surfaces the features
-// that previously lived only in the footer.
-const MORE: { href: string; label: string; desc: string; beta?: boolean }[] = [
-  { href: '/watchlist', label: 'Watchlist', desc: 'Pin programs and watch their scope move' },
-  { href: '/compare', label: 'Compare', desc: 'Up to three programs, side by side' },
-  { href: '/whats-new', label: "What's new", desc: 'A dated log of every scope change' },
-  { href: '/reward-changes', label: 'Reward changes', desc: 'Payouts rising and falling over time' },
-  { href: '/settings/discord', label: 'Discord alerts', desc: 'One webhook per program, no email' },
-  { href: '/mcp', label: 'MCP server', desc: 'Query the index from Claude or Cursor', beta: true },
-];
-
 export function Features({ s }: FeaturesProps) {
   return (
     <section className="border-t border-neutral-900">
@@ -161,41 +149,6 @@ export function Features({ s }: FeaturesProps) {
           </div>
           </Link>
           </Tilt>
-        </div>
-
-        {/* Secondary directory: the features that used to hide in the footer. Rendered as a
-            two-column list, not a card grid, so it reads as an index and stays distinct from
-            the four cards above (avoids a uniform card wall). gap-px over a neutral-900 base
-            draws the dividers, so they stay correct at one column (mobile) and two (desktop)
-            without per-cell border math. */}
-        <div className="mt-6 border border-neutral-900 rounded-2xl bg-neutral-950/40 overflow-hidden">
-          <p className="mono text-[11px] uppercase tracking-widest text-neutral-400 px-6 pt-5 pb-4">
-            And once you are hunting
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-neutral-900 border-t border-neutral-900">
-            {MORE.map((m) => (
-              <Link
-                key={m.href}
-                href={m.href}
-                className="group flex items-baseline justify-between gap-4 px-6 py-4 bg-background transition hover:bg-neutral-900/50 focus-ring"
-              >
-                <span className="min-w-0">
-                  <span className="flex items-center gap-2 text-sm text-neutral-100 group-hover:text-emerald-300 transition">
-                    {m.label}
-                    {m.beta && (
-                      <span className="mono text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded border border-emerald-400/40 bg-emerald-400/[0.08] text-emerald-300">
-                        beta
-                      </span>
-                    )}
-                  </span>
-                  <span className="block text-xs text-neutral-400 mt-0.5">{m.desc}</span>
-                </span>
-                <code className="mono text-[11px] text-neutral-400 group-hover:text-emerald-400 transition shrink-0">
-                  {m.href}
-                </code>
-              </Link>
-            ))}
-          </div>
         </div>
       </div>
     </section>
