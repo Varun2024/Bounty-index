@@ -114,6 +114,21 @@ export default function McpPage(): React.JSX.Element {
               <dd className="text-neutral-100 tabular-nums text-base">60/min</dd>
             </div>
           </dl>
+
+          <div className="mt-8">
+            <div className="mono text-[11px] uppercase tracking-widest text-neutral-400 mb-2">listed on</div>
+            <a
+              href="https://mcprush.com/to/bounty-index-mcp?ref=badge"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="bounty.index on mcprush"
+              className="focus-ring inline-block rounded"
+            >
+              {/* Live directory score badge served by mcprush; not optimized, so a plain img, not next/image. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img height={20} src="https://mcprush.com/badge/bounty-index-mcp/score.svg" alt="bounty.index MCP score on mcprush" />
+            </a>
+          </div>
         </div>
 
         {/* Fuzz, the nose behind the endpoint. Pet him. */}
