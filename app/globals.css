@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* This site toggles theme with the .dark / .light class on <html> (see THEME_INIT in layout.tsx),
+   not the OS media query, so point Tailwind's dark: variant at the class. No existing utility uses
+   dark: (the palette inverts at the token level instead), so this only drives the aurora overlay. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Suppress default disclosure triangle on <details><summary> — we use details as a menu container. */
 .user-menu > summary::-webkit-details-marker { display: none; }
 .user-menu > summary::marker { content: ''; }
@@ -41,6 +46,16 @@
   --color-accent: var(--accent);
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --animate-aurora: aurora 60s linear infinite;
+}
+
+/* Aurora hero background (Aceternity): slowly scroll the repeating-linear-gradient. */
+@keyframes aurora {
+  from { background-position: 50% 50%; }
+  to   { background-position: 350% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-fx::after { animation: none; }
 }
 
 /* Light-mode palette. Invert the neutral scale so every bg-neutral-950 /

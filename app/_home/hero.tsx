@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { stats, topPayouts } from '@/lib/db/queries';
 import { formatBounty, relativeTime } from '@/lib/format';
 import { HeroScopeCheck } from './hero-scope-check';
-import { HeroSonar } from './hero-sonar';
+import { AuroraBackground } from '@/app/_ui/aurora-background';
 import { FuzzSvg } from '@/app/_ui/fuzz-svg';
 
 interface HeroProps {
@@ -14,7 +14,7 @@ interface HeroProps {
 
 // Mascot-forward hero: text on the left, the living Fuzz on the right reporting real findings from
 // the index as he works. He replaces the old static hunt-scene illustration (that scene now lives on
-// the 404 page). The dark-stage band is the atmosphere.
+// the 404 page). The hero is theme-adaptive; HeroBeams supplies the ambient background motion.
 export function Hero({ s, top, mcpRequests, fuzzLines }: HeroProps) {
   const lastIngest = s?.lastIngestAt ? relativeTime(s.lastIngestAt) : null;
   const programCount = s?.programs.toLocaleString() ?? null;
@@ -23,6 +23,7 @@ export function Hero({ s, top, mcpRequests, fuzzLines }: HeroProps) {
 
   return (
     <section className="relative overflow-hidden border-b border-neutral-900">
+      <AuroraBackground />
       <div className="relative z-10 max-w-[1440px] mx-auto px-6">
         <div className="grid lg:grid-cols-[1.35fr_0.65fr] gap-10 lg:gap-12 items-center lg:min-h-[88vh] py-14 lg:py-0">
         <div className="max-w-2xl animate-[fadeUp_.7s_ease-out_both]">
@@ -94,19 +95,13 @@ export function Hero({ s, top, mcpRequests, fuzzLines }: HeroProps) {
           </div>
         </div>
 
-        {/* Right: the living Fuzz, reporting real findings as he works. Pet him. The sonar ping
-            sits in his box so the rings stay centred on him; Fuzz is lifted above the rings. */}
+        {/* Right: the living Fuzz, reporting real findings as he works. Pet him. */}
         <div className="flex justify-center lg:justify-end animate-[fadeUp_.9s_ease-out_both]">
-          <div className="relative">
-            <HeroSonar />
-            <div className="relative z-10">
-              <FuzzSvg
-                liveLines={fuzzLines}
-                pettable
-                sizeClass="w-[260px] h-[260px] sm:w-[320px] sm:h-[320px] lg:w-[380px] lg:h-[380px]"
-              />
-            </div>
-          </div>
+          <FuzzSvg
+            liveLines={fuzzLines}
+            pettable
+            sizeClass="w-[260px] h-[260px] sm:w-[320px] sm:h-[320px] lg:w-[380px] lg:h-[380px]"
+          />
         </div>
         </div>
       </div>
