@@ -35,6 +35,7 @@ import { DegradedBanner } from './_ui/degraded-banner';
 import { RestoredBanner } from './_ui/restored-banner';
 import { AnnouncementStrip } from './_ui/announcement-strip';
 import { ThemeToggle } from './_ui/theme-toggle';
+import { GithubStar } from './_ui/github-star';
 import { getSiteConfig, activeAnnouncements } from '@/lib/site-config';
 
 // Dark is the default (design.md is dark-first). Only an explicit stored 'light' opts out;
@@ -67,6 +68,23 @@ export const metadata: Metadata = {
 };
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.bountyindex.in';
+
+// Live GitHub star count for the nav button. Cached for an hour so we don't hit GitHub's
+// unauthenticated rate limit from the Worker egress IP; null on any failure so the button
+// still renders (just without a number). Generic User-Agent: never leak site/user identity.
+async function getGithubStars(): Promise<number | null> {
+  try {
+    const res = await fetch('https://api.github.com/repos/Varun2024/Bounty-index', {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'bounty-index-site' },
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { stargazers_count?: unknown };
+    return typeof data.stargazers_count === 'number' ? data.stargazers_count : null;
+  } catch {
+    return null;
+  }
+}
 
 const WEBSITE_LD = {
   '@context': 'https://schema.org',
@@ -129,7 +147,7 @@ function FooterLink({
 }
 
 export default async function RootLayout({ children }: RootLayoutProps) {
-  const config = await getSiteConfig();
+  const [config, githubStars] = await Promise.all([getSiteConfig(), getGithubStars()]);
   return (
     <html lang="en" className={`h-full antialiased ${plexMono.variable}`} suppressHydrationWarning>
       <head>
@@ -166,6 +184,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
               <span className="ml-1.5 md:ml-3 md:pl-3 md:border-l md:border-neutral-800 inline-flex items-center gap-2">
                 <ThemeToggle />
                 <UserMenu />
+                <GithubStar count={githubStars} />
               </span>
             </div>
           </div>
