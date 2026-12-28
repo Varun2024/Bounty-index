@@ -1,13 +1,13 @@
-// A sonar "ping" behind the hero: thin emerald rings expand and fade from a point behind Fuzz,
-// the hound scanning every indexed program for a scope match. It is the one deliberate motif that
-// ties the hero's motion to the product's job (R-19: motion serves the scan metaphor). CSS-only,
-// so no client JS and no dependency; coloured from the emerald theme token, so it reads on both the
-// dark stage and the light paper; animation is dropped under prefers-reduced-motion.
+// A sonar "ping" behind Fuzz: thin emerald rings expand and fade from the hound's centre, the dog
+// scanning every indexed program for a scope match. It is the one deliberate motif tying the hero's
+// motion to the product's job (R-19). Rendered inside the mascot's own box, so the rings stay centred
+// on Fuzz at every breakpoint. CSS-only (no client JS, no dependency); coloured from the emerald theme
+// token so it reads on both the dark and the light hero; animation drops under prefers-reduced-motion.
 const RINGS = [0, 1, 2, 3, 4];
 
 export function HeroSonar() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div aria-hidden className="pointer-events-none absolute inset-0">
       <style>{`
         @keyframes hero-sonar {
           0%   { transform: translate(-50%, -50%) scale(0.1);  opacity: 0; }
@@ -17,7 +17,7 @@ export function HeroSonar() {
         .hero-sonar-ring {
           position: absolute;
           top: 50%;
-          left: 74%;
+          left: 50%;
           width: 42rem;
           height: 42rem;
           border-radius: 9999px;
@@ -27,7 +27,7 @@ export function HeroSonar() {
           will-change: transform, opacity;
         }
         @media (max-width: 1023px) {
-          .hero-sonar-ring { left: 50%; top: 40%; width: 30rem; height: 30rem; }
+          .hero-sonar-ring { width: 26rem; height: 26rem; }
         }
         @media (prefers-reduced-motion: reduce) {
           .hero-sonar-ring {
