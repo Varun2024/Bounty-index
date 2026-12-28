@@ -23,8 +23,8 @@ export function Hero({ s, top, mcpRequests, fuzzLines }: HeroProps) {
   return (
     <section className="dark-stage relative overflow-hidden">
       <div className="relative max-w-[1440px] mx-auto px-6">
-        <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-12 items-center lg:min-h-[88vh] py-14 lg:py-0">
-        <div className="max-w-xl animate-[fadeUp_.7s_ease-out_both]">
+        <div className="grid lg:grid-cols-[1.35fr_0.65fr] gap-10 lg:gap-12 items-center lg:min-h-[88vh] py-14 lg:py-0">
+        <div className="max-w-2xl animate-[fadeUp_.7s_ease-out_both]">
           {/* Trust line, above the headline on desktop; hidden on mobile so the headline sits
               directly on the scene's fading edge. */}
           <p className="hidden lg:flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-400">
