@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { stats, topPayouts } from '@/lib/db/queries';
 import { formatBounty, relativeTime } from '@/lib/format';
 import { HeroScopeCheck } from './hero-scope-check';
+import { HeroSonar } from './hero-sonar';
 import { FuzzSvg } from '@/app/_ui/fuzz-svg';
 
 interface HeroProps {
@@ -21,8 +22,9 @@ export function Hero({ s, top, mcpRequests, fuzzLines }: HeroProps) {
   const topProgram = top[0] ?? null;
 
   return (
-    <section className="dark-stage relative overflow-hidden">
-      <div className="relative max-w-[1440px] mx-auto px-6">
+    <section className="relative overflow-hidden border-b border-neutral-900">
+      <HeroSonar />
+      <div className="relative z-10 max-w-[1440px] mx-auto px-6">
         <div className="grid lg:grid-cols-[1.35fr_0.65fr] gap-10 lg:gap-12 items-center lg:min-h-[88vh] py-14 lg:py-0">
         <div className="max-w-2xl animate-[fadeUp_.7s_ease-out_both]">
           {/* Trust line, above the headline on desktop; hidden on mobile so the headline sits
