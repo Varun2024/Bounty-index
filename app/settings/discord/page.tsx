@@ -95,7 +95,7 @@ export default async function DiscordSettingsPage({ searchParams }: PageProps) {
         <p className="mono text-[11px] uppercase tracking-widest text-neutral-400 mb-2">Settings · Discord alerts</p>
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-neutral-50">Discord alerts</h1>
         <p className="mt-3 text-sm text-neutral-400 max-w-2xl leading-relaxed">
-          Pipe scope, reward, and safe-harbor changes into a channel in your own Discord server. One HTTPS POST per event.
+          Send scope, reward, and safe-harbor changes to a channel in your Discord server.
           No email, no bot to invite, no OAuth.
         </p>
       </header>
@@ -103,8 +103,8 @@ export default async function DiscordSettingsPage({ searchParams }: PageProps) {
       <section className="mb-10">
         <h2 className="text-lg font-semibold text-neutral-100 mb-4">What lands in your channel</h2>
         <p className="text-sm text-neutral-400 mb-4 leading-relaxed">
-          Every time a program you follow changes scope, reward, or safe-harbor status, an embed like this shows up in the
-          channel you pick. Color coded: green for pure additions, amber when anything is removed, sky for reward-only moves.
+          When a program you follow changes, an embed like this lands in your channel.
+          Green for additions, amber for removals, sky for reward-only moves.
         </p>
         <DiscordEmbedPreview />
       </section>
@@ -115,17 +115,17 @@ export default async function DiscordSettingsPage({ searchParams }: PageProps) {
         <div className="mb-4 rounded-lg border border-emerald-400/30 bg-emerald-400/[0.05] p-4">
           <p className="text-sm text-neutral-200 leading-relaxed">
             <span className="mono text-[11px] uppercase tracking-widest text-emerald-400 mr-2">no server you admin?</span>
-            Make your own in about 20 seconds and you&rsquo;re automatically admin:
+            Make your own in about 20 seconds:
             Discord left rail <span className="text-neutral-100">+</span> &rarr;
             <span className="text-neutral-100"> Create My Own</span> &rarr;
             <span className="text-neutral-100"> For me and my friends</span>. Then follow either path below in that server.
-            This is the usual unblock: webhook creation needs the <span className="text-neutral-100">Manage Webhooks</span>{' '}
-            permission, which you won&rsquo;t have on servers you don&rsquo;t run.
+            Webhooks need the <span className="text-neutral-100">Manage Webhooks</span>{' '}
+            permission, which you only have on servers you run.
           </p>
         </div>
 
         <p className="text-sm text-neutral-400 mb-4 leading-relaxed">
-          Discord tucks webhooks in two places. Both work. Use whichever is closer to where you are in Discord.
+          Discord keeps webhooks in two places. Either works.
         </p>
 
         <div className="grid md:grid-cols-2 gap-4">
@@ -166,15 +166,15 @@ export default async function DiscordSettingsPage({ searchParams }: PageProps) {
       <section className="mb-10">
         <h2 className="text-lg font-semibold text-neutral-100 mb-3">2 · Paste the URL &amp; pick a program</h2>
         <p className="text-sm text-neutral-400 mb-4 leading-relaxed">
-          Paste the URL you copied above. Pick which program should fire it; you can add more later. Optional label helps you tell subscriptions apart when you have several (e.g. <span className="mono text-neutral-400">#alerts</span>).
+          Paste the URL and pick a program. You can add more later. A label (e.g. <span className="mono text-neutral-400">#alerts</span>) helps tell subscriptions apart.
           {!signedIn && (
-            <> Fill it all in now, nothing is lost: GitHub sign-in is only the final save step (so bounty.index can&rsquo;t be used to spam a channel anonymously), and your details carry over.</>
+            <> GitHub sign-in is only the final save step, to keep anonymous spam out of channels. What you fill in carries over.</>
           )}
         </p>
         <AddWebhookForm prefillProgram={prefillProgram} watchlistCount={watchlistCount} signedIn={signedIn} />
         {signedIn && (
           <p className="mt-3 mono text-[11px] text-neutral-400">
-            after saving, hit <span className="text-emerald-400">test</span> on the row to fire a sample embed right now, no need to wait for the daily cron.
+            after saving, hit <span className="text-emerald-400">test</span> on the row to fire a sample embed now.
           </p>
         )}
       </section>

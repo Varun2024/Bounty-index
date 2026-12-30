@@ -212,7 +212,7 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
                           {platformLabel(p.platform)}
                           {p.offersBounty ? <span className="text-emerald-400/80"> · bounty</span> : <span className="text-neutral-400"> · vdp</span>}
                           {' · '}
-                          <span className={huntTextTone(hunt)} title={`Hunt score ${hunt}/100 — the signal this list is sorted by`}>hunt {hunt}</span>
+                          <span className={huntTextTone(hunt)} title={`Hunt score ${hunt}/100, the signal this list is sorted by`}>hunt {hunt}</span>
                         </p>
                         {(p.handle && p.handle !== p.slug) || p.inScopeCount > 0 ? (
                           <p className="mono text-[11px] text-neutral-400 mt-0.5 hidden md:block">

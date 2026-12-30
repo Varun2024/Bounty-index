@@ -44,8 +44,7 @@ export default async function WatchlistPage({ searchParams }: PageProps) {
         <p className="mono text-[11px] uppercase tracking-widest text-neutral-400 mb-2">Signals</p>
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-neutral-50">Watchlist</h1>
         <p className="mt-3 text-sm text-neutral-400 max-w-2xl">
-          Programs you watch, with the most recent scope and reward changes tracked from daily snapshots.
-          Selection lives in your browser. No account needed.
+          Scope and reward changes for the programs you watch. Saved in your browser, no account needed.
         </p>
         {ids.length > 0 && (
           <a
@@ -76,8 +75,8 @@ export default async function WatchlistPage({ searchParams }: PageProps) {
               </>
             }
           >
-            Open any program and hit <span className="mono text-amber-300">☆ watch</span>. New in-scope assets,
-            reward bumps, and safe-harbor changes show up here the moment the daily snapshot catches them.
+            Open any program and hit <span className="mono text-amber-300">☆ watch</span>. Its scope, reward,
+            and safe-harbor changes show up here after each daily snapshot.
           </EmptyState>
         )
       ) : (

@@ -44,9 +44,8 @@ export default async function AuthErrorPage({ searchParams }: PageProps) {
       {looksLikeOutage ? (
         <>
           <p className="mt-4 text-sm text-neutral-400 leading-relaxed">
-            The database that stores accounts is grumpy right now. New sign-ins are paused for a bit,
-            existing sessions are unaffected. Programs, scope lookup, and everything read-only still
-            works. Watchlists and Discord alerts will pick up where you left off once the DB is back.
+            The accounts database is grumpy right now, so new sign-ins are paused. Existing sessions
+            and everything read-only still work. Watchlists and Discord alerts resume once it&rsquo;s back.
           </p>
           <p className="mt-3 mono text-[11px] text-neutral-400">
             {'nothing you did is broken. this is on our end.'}
@@ -55,8 +54,7 @@ export default async function AuthErrorPage({ searchParams }: PageProps) {
       ) : (
         <>
           <p className="mt-4 text-sm text-neutral-400 leading-relaxed">
-            Sign-in didn&rsquo;t complete. The GitHub handshake got interrupted somewhere.
-            Try again, it usually just works the second time.
+            The GitHub sign-in got interrupted. Try again, it usually works the second time.
           </p>
           <p className="mt-3 mono text-[11px] text-neutral-400">error code: {error}</p>
         </>

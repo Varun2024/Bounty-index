@@ -24,8 +24,8 @@ export function Receipts({ s }: ReceiptsProps) {
   const proofs: Proof[] = [
     {
       label: 'data',
-      value: 'arkadiyt/bounty-targets-data + Immunefi',
-      desc: 'A public upstream mirror of five platforms, plus a direct Immunefi scrape, folded into one canonical source. Nothing hand-entered.',
+      value: 'arkadiyt/bounty-targets-data + direct scrapes',
+      desc: 'A public mirror of four platforms, plus direct Immunefi and HackenProof scrapes. Nothing hand-entered.',
       href: 'https://github.com/arkadiyt/bounty-targets-data',
       cta: 'open the repo',
       external: true,
@@ -33,21 +33,21 @@ export function Receipts({ s }: ReceiptsProps) {
     {
       label: 'scoring',
       value: 'payout 55 · bounty 20 · fresh 25',
-      desc: 'The 0 to 100 hunt score is published in full. It is a sort signal over the index, not a prediction of what you will be paid.',
+      desc: 'The full formula is public. It ranks programs, it does not predict your payout.',
       href: '/how-scored',
       cta: 'read the formula',
     },
     {
       label: 'freshness',
       value: `ingested ${lastIngest}`,
-      desc: 'Daily snapshots, with every scope and reward change diffed into a live, dated log you can read.',
+      desc: 'Daily snapshots. Every scope and reward change goes into a dated log.',
       href: '/whats-new',
       cta: 'see the change log',
     },
     {
       label: 'privacy',
       value: 'no email · no cookies · no ads',
-      desc: 'Optional GitHub sign-in, only to sync your watchlist. Analytics are anonymous pageviews, nothing more.',
+      desc: 'GitHub sign-in is optional, and only for what needs an account: watchlist sync, Discord alerts, notes. Analytics are anonymous pageviews.',
       href: '/how-it-works',
       cta: 'how it works',
     },
@@ -64,7 +64,7 @@ export function Receipts({ s }: ReceiptsProps) {
             </h2>
           </div>
           <p className="text-neutral-400 text-sm max-w-sm leading-relaxed md:text-right">
-            Everything load-bearing is public. Open a row, follow it to the source, never take my word for it.
+            Everything that matters is public. Open a row and check the source.
           </p>
         </div>
 

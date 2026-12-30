@@ -4,7 +4,7 @@ import { FuzzSvg } from '@/app/_ui/fuzz-svg';
 export const metadata: Metadata = {
   title: 'MCP server · Bounty Index',
   description:
-    'Connect your Claude Desktop, Cursor, or Codex agent to bounty.index over the Model Context Protocol. v2 beta: 14 tools, 3 prompts, 1 resource.',
+    'Connect your Claude Desktop, Cursor, or Codex agent to bounty.index over the Model Context Protocol. v2 beta: 18 tools, 3 prompts, 2 resources.',
   alternates: { canonical: '/mcp' },
 };
 
@@ -30,6 +30,9 @@ const TOOLS: Capability[] = [
   { name: 'programs_by_ids', desc: 'Bulk fetch up to 100 program summaries by numeric id.', v2: true },
   { name: 'bulk_scope_lookup', desc: 'Reverse-lookup up to 50 assets in one call.', v2: true },
   { name: 'payout_stats', desc: 'Programs ranked by real disclosed-bounty median, with report count and top payout. Typical vs outlier.', v2: true },
+  { name: 'subscribe_program', desc: 'Attach a Discord webhook to a program for change alerts. Needs a token.', v2: true },
+  { name: 'unsubscribe_program', desc: 'Remove your Discord alert subscriptions for a program. Needs a token.', v2: true },
+  { name: 'list_my_subscriptions', desc: 'List the programs you have Discord alerts for. Needs a token.', v2: true },
 ];
 
 const PROMPTS: Capability[] = [
@@ -93,21 +96,21 @@ export default function McpPage(): React.JSX.Element {
             bounty.index MCP
           </h1>
           <p className="mt-4 text-neutral-400 max-w-[52ch] leading-relaxed">
-            Wire your agent (Claude Desktop, Cursor, Codex, any Model Context Protocol client) into
-            the same index that powers this site. No API key, no signup.
+            Connect any MCP client (Claude Desktop, Cursor, Codex) to the index behind this site.
+            Reading needs no API key or signup.
           </p>
           <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-4 mono text-[11px]">
             <div>
               <dt className="text-neutral-400">tools</dt>
-              <dd className="text-neutral-100 tabular-nums text-base">14</dd>
+              <dd className="text-neutral-100 tabular-nums text-base">{TOOLS.length}</dd>
             </div>
             <div>
               <dt className="text-neutral-400">prompts</dt>
-              <dd className="text-neutral-100 tabular-nums text-base">3</dd>
+              <dd className="text-neutral-100 tabular-nums text-base">{PROMPTS.length}</dd>
             </div>
             <div>
               <dt className="text-neutral-400">resources</dt>
-              <dd className="text-neutral-100 tabular-nums text-base">1</dd>
+              <dd className="text-neutral-100 tabular-nums text-base">{RESOURCES.length}</dd>
             </div>
             <div>
               <dt className="text-neutral-400">rate limit</dt>

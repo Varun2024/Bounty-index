@@ -31,11 +31,8 @@ export function Sponsors() {
               Free, neutral, and staying that way.
             </h2>
             <p className="mt-4 text-lg text-neutral-300 leading-snug">
-              The whole index is free. No ads, no paywall on the data, no platform picking sides.
-              Sponsorship is what keeps it independent and running.
-            </p>
-            <p className="mt-4 text-sm text-neutral-400 leading-relaxed">
-              It covers the daily scrape, the database, and the hosting that keep scope current.
+              No ads, no paywall, no platform picking sides. Sponsorship pays for the daily scrape,
+              the database, and the hosting.
             </p>
           </div>
 
@@ -61,8 +58,7 @@ export function Sponsors() {
               <p className="mono text-xs text-neutral-400">open slot</p>
               <p className="mt-2 text-neutral-100 font-medium">This space is for the first sponsor.</p>
               <p className="mt-1.5 text-sm text-neutral-400 leading-relaxed">
-                Reach security researchers who check scope daily. Your logo sits here and on the index
-                they come back to.
+                Your logo here, in front of researchers who check scope daily.
               </p>
               <div className="mt-5 flex flex-col gap-2.5">
                 <Link

@@ -4,7 +4,7 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'How it works · Bounty Index',
   description:
-    'The engineering pipeline behind bounty.index: how seven bug bounty platforms are pulled, normalized, indexed, and delivered.',
+    'The engineering pipeline behind bounty.index: how eight bug bounty platforms are pulled, normalized, indexed, and delivered.',
 };
 
 interface Stage {
@@ -20,28 +20,28 @@ const STAGES: Stage[] = [
     key: 'extract',
     eyebrow: '01 · extract',
     title: 'Pull',
-    body: 'Seven platform feeds fetched daily: HackerOne, Bugcrowd, Intigriti, YesWeHack, Federacy via arkadiyt/bounty-targets-data; Immunefi and HackenProof scraped directly. One pipeline, normalized.',
+    body: 'Fetched daily. HackerOne, Bugcrowd, Intigriti, and YesWeHack come from arkadiyt/bounty-targets-data. Immunefi and HackenProof are scraped directly.',
     detail: 'source · single mirror',
   },
   {
     key: 'normalize',
     eyebrow: '02 · normalize',
     title: 'Shape',
-    body: 'Per-platform normalizers unify shape and asset types. Every ingest hashes the meaningful fields with SHA-256; unchanged programs skip a snapshot row.',
+    body: 'Per-platform normalizers unify fields and asset types. A SHA-256 hash per program skips the snapshot when nothing changed.',
     detail: 'diff · sparse history',
   },
   {
     key: 'store',
     eyebrow: '03 · store',
     title: 'Index',
-    body: 'Neon Postgres via Drizzle ORM with a lazy Proxy-based client. GIN + pg_trgm indexes on searchable text; JSONB payloads for snapshot history.',
+    body: 'Neon Postgres via Drizzle. GIN + pg_trgm indexes for fuzzy search, JSONB for snapshot history.',
     detail: 'similarity() ranked',
   },
   {
     key: 'deliver',
     eyebrow: '04 · deliver',
     title: 'Render',
-    body: 'Next.js 16 App Router on Cloudflare Workers (OpenNext). Read-only pages are ISR-cached in R2 and served from the edge; per-route loading.tsx skeletons cover the rest.',
+    body: 'Next.js 16 on Cloudflare Workers (OpenNext). Read-only pages are ISR-cached in R2 and served from the edge.',
     detail: 'ttfb · sub-100ms',
   },
 ];
@@ -55,8 +55,7 @@ export default function HowItWorksPage() {
           How it&apos;s built.
         </h1>
         <p className="mt-6 text-neutral-400 text-lg max-w-2xl leading-relaxed">
-          One quiet daily job, indexed for scan speed. Every public bounty program on eight platforms flows through
-          this pipeline into a single searchable index. Here&rsquo;s exactly how I build it, nothing hidden.
+          One daily job pulls every public bounty program into a single searchable index. Here&rsquo;s how I build it.
         </p>
       </header>
 
@@ -82,7 +81,7 @@ export default function HowItWorksPage() {
 
       <section className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-10 reveal reveal-delay-3">
         <StackCol title="Data" items={[
-          ['arkadiyt/bounty-targets-data', 'upstream JSON mirror of five platforms (+Immunefi & HackenProof scrape)'],
+          ['arkadiyt/bounty-targets-data', 'upstream JSON mirror of four platforms'],
           ['SHA-256 content hashes', 'snapshot dedupe, sparse history'],
           ['program_snapshots', 'JSONB timeline per program'],
         ]} />
@@ -92,9 +91,9 @@ export default function HowItWorksPage() {
           ['daily ingest', '0 6 * * *'],
         ]} />
         <StackCol title="Storage" items={[
-          ['Neon Postgres', 'lazy Drizzle client to survive build-time page-data collection'],
+          ['Neon Postgres', 'programs, scope, and snapshot history'],
           ['pg_trgm GIN index', 'fuzzy search on program name + handle'],
-          ['Drizzle ORM', 'typed queries; no runtime overhead'],
+          ['Drizzle ORM', 'typed queries'],
         ]} />
       </section>
 

@@ -26,9 +26,8 @@ export default async function McpTokensPage() {
         <p className="mono text-[11px] uppercase tracking-widest text-neutral-400 mb-2">Settings · MCP tokens</p>
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-neutral-50">MCP tokens</h1>
         <p className="mt-3 text-sm text-neutral-400 max-w-2xl leading-relaxed">
-          The bounty.index MCP is open for reading. Actions that change your data, like subscribing a program to
-          Discord alerts, need a token tied to your account. Create one here, put it in your MCP client, and your agent
-          can act as you.
+          Reading the MCP needs no token. Actions that change your data, like subscribing a program to
+          Discord alerts, need one tied to your account.
         </p>
       </header>
 
@@ -49,7 +48,7 @@ export default async function McpTokensPage() {
   }
 }`}</pre>
         <p className="mt-3 text-sm text-neutral-400 leading-relaxed">
-          Treat a token like a password. Anyone with it can act on your account. Revoke one here the moment it leaks.
+          Treat a token like a password. Revoke it here the moment it leaks.
         </p>
       </section>
 

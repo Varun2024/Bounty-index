@@ -48,10 +48,9 @@ export default async function PayoutsPage() {
           What programs actually pay
         </h1>
         <p className="text-neutral-300 mt-3 max-w-2xl leading-relaxed">
-          Program pages love a big ceiling &mdash; &ldquo;up to $50,000&rdquo;. That number is almost
-          always an outlier. Below is what programs <em>typically</em>{' '}pay, taken from the bounty amounts
-          researchers chose to disclose on their reports, normalized to USD. It is the one record the
-          public program list can&rsquo;t give you.
+          &ldquo;Up to $50,000&rdquo; is almost always an outlier. This is what programs{' '}
+          <em>typically</em>{' '}pay, from the bounty amounts researchers disclosed on their reports,
+          normalized to USD.
         </p>
       </header>
 
@@ -70,7 +69,7 @@ export default async function PayoutsPage() {
               <div className="grid grid-cols-3 gap-4 mb-8">
                 <Stat
                   label="median payout"
-                  value={dist!.median != null ? formatBounty(dist!.median) : '—'}
+                  value={dist!.median != null ? formatBounty(dist!.median) : '·'}
                   accent
                 />
                 <Stat label="disclosed amounts" value={dist!.n.toLocaleString()} />
@@ -92,8 +91,8 @@ export default async function PayoutsPage() {
                     .join(', ')}.`}
                 />
                 <p className="text-sm text-neutral-400 mt-4 leading-relaxed">
-                  Most disclosed bounties land in the low-thousands. The six-figure headlines are the far
-                  right tail, not the middle.
+                  Most disclosed bounties land in the low thousands. Six-figure headlines are the far
+                  right tail.
                 </p>
               </div>
             </section>
@@ -104,8 +103,8 @@ export default async function PayoutsPage() {
               <h2 className="text-xl font-semibold text-neutral-100">What the busiest programs pay</h2>
               <p className="text-sm text-neutral-400 mt-2 mb-5 max-w-2xl leading-relaxed">
                 Programs with at least 8 disclosed amounts, ranked by median. The{' '}
-                <span className="text-neutral-200">top</span>{' '}column is the single biggest disclosed bounty
-                &mdash; look how far it sits above the median. That gap is the whole point.
+                <span className="text-neutral-200">top</span>{' '}column is the single biggest disclosed bounty.
+                Compare it with the median.
               </p>
               <div className="border border-neutral-900 rounded-lg overflow-hidden bg-neutral-950/40">
                 <table className="w-full">
@@ -157,22 +156,21 @@ export default async function PayoutsPage() {
             <h2 className="text-base font-semibold text-neutral-100 mb-3">How to read this</h2>
             <ul className="text-sm text-neutral-400 leading-relaxed space-y-2 list-disc pl-5">
               <li>
-                <strong className="text-neutral-200">Source:</strong> publicly disclosed HackerOne reports
-                that stated a bounty amount. Other platforms are indexed on the site but don&rsquo;t expose
-                per-report amounts the same way, so they aren&rsquo;t here yet.
+                <strong className="text-neutral-200">Source:</strong> public HackerOne reports that state a
+                bounty amount. Other platforms don&rsquo;t expose per-report amounts, so they
+                aren&rsquo;t here yet.
               </li>
               <li>
-                <strong className="text-neutral-200">Not all payouts.</strong> This is only what researchers
-                chose to disclose, which skews toward the notable ones. Treat it as a floor on reality, not
-                a complete ledger.
+                <strong className="text-neutral-200">Not all payouts.</strong> Only what researchers chose to
+                disclose, which skews toward the notable ones.
               </li>
               <li>
-                <strong className="text-neutral-200">USD-normalized</strong> for comparison; a handful of
-                non-USD, non-convertible amounts are excluded rather than mis-counted.
+                <strong className="text-neutral-200">USD-normalized.</strong> A handful of
+                non-convertible amounts are excluded.
               </li>
               <li>
                 <strong className="text-neutral-200">Aggregates need a sample.</strong> A program&rsquo;s
-                median only appears once it has at least 8 disclosed amounts. Fewer than that is noise.
+                median appears only once it has 8 disclosed amounts.
               </li>
             </ul>
           </section>
