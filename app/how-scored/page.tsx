@@ -69,8 +69,8 @@ export default function HowScoredPage() {
           </div>
           <p className="text-sm text-neutral-400 leading-relaxed">
             <span className="text-emerald-300">+{WEIGHTS.bounty}</span> if the program actually pays cash,
-            <span className="text-neutral-400"> 0</span> if it&rsquo;s a VDP (recognition-only). A tiny paying program still beats a
-            huge VDP on this axis, because <em>getting paid</em> is a categorical difference, not a gradient.
+            <span className="text-neutral-400"> 0</span> if it&rsquo;s a VDP (recognition-only). A small paying program beats a
+            huge VDP here: paid or not is a yes or no, not a gradient.
           </p>
         </div>
 
@@ -80,9 +80,8 @@ export default function HowScoredPage() {
             <span className="mono text-[11px] uppercase tracking-widest text-neutral-400">linear decay 30 &rarr; 180 days</span>
           </div>
           <p className="text-sm text-neutral-400 leading-relaxed">
-            Full credit if <code className="mono text-neutral-200">last_updated_at</code> is within 30 days. Linear decay to zero at
-            180 days. Everything older, or with no update timestamp at all, gets nothing. A program the platform hasn&rsquo;t touched
-            in half a year is probably not paying out.
+            Full credit if <code className="mono text-neutral-200">last_updated_at</code> is within 30 days, decaying linearly to zero at
+            180. Older or undated programs score nothing.
           </p>
         </div>
       </section>
@@ -121,11 +120,11 @@ export default function HowScoredPage() {
       <section className="mt-12 space-y-3">
         <h2 className="text-xl font-semibold text-neutral-100">What&rsquo;s <em>not</em> in the score yet</h2>
         <ul className="text-sm text-neutral-400 leading-relaxed space-y-2 list-disc pl-5">
-          <li><strong className="text-neutral-200">Median response time.</strong> Community reports exist but coverage is thin. Adding it now would penalize programs nobody has reported on yet.</li>
-          <li><strong className="text-neutral-200">Scope breadth.</strong> The <code className="mono text-neutral-300">in_scope_count</code> lives on snapshots, not on the program row. A denormalization pass is needed before this can be sorted at DB level.</li>
-          <li><strong className="text-neutral-200">Safe-harbor status.</strong> Signal is present but too binary at the population level to weight without distorting.</li>
+          <li><strong className="text-neutral-200">Median response time.</strong> Community reports are still thin. Adding it now would penalize programs nobody has reported on.</li>
+          <li><strong className="text-neutral-200">Scope breadth.</strong> <code className="mono text-neutral-300">in_scope_count</code> lives on snapshots, not the program row, so the database can&rsquo;t sort by it yet.</li>
+          <li><strong className="text-neutral-200">Safe-harbor status.</strong> Too binary across the index to weight without distorting the ranking.</li>
         </ul>
-        <p className="text-sm text-neutral-400">These are v2 candidates. If you&rsquo;d weight them differently than what&rsquo;s above, open an issue.</p>
+        <p className="text-sm text-neutral-400">These are v2 candidates. Disagree with the weights? Open an issue.</p>
       </section>
 
       <section className="mt-12 border-t border-neutral-900 pt-6 flex items-center justify-between">

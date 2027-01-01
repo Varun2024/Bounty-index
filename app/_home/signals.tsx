@@ -26,14 +26,13 @@ export function Signals({ changes, trending, dist, platforms }: SignalsProps) {
           sections don't share one layout. */}
       <div className="mb-12 grid gap-10 lg:grid-cols-2 lg:gap-16 lg:items-center">
         <div className="reveal reveal-delay-1 lg:order-last">
-          <p className="text-sm text-neutral-400 mb-3">Live, and in the data</p>
+          <p className="text-sm text-neutral-400 mb-3">Live data</p>
           <h2 className="mono text-4xl md:text-5xl font-medium text-neutral-50 tracking-[-0.02em]">
             What&apos;s moving,<br />
             <span className="text-neutral-400">and what it adds up to.</span>
           </h2>
           <p className="mt-5 text-lg text-neutral-300 leading-snug">
-            Fuzz watches every program in the index. Scope and reward changes surface here the day they
-            happen, and the corpus charts show what it all adds up to.
+            Scope and reward changes land here the day they happen.
           </p>
         </div>
 

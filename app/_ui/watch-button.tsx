@@ -38,7 +38,7 @@ export function WatchStar({ programId }: WatchButtonProps) {
       disabled={!hydrated}
       aria-pressed={active}
       aria-label={active ? 'Stop watching this program' : 'Watch this program'}
-      title={active ? 'Watching — daily change snapshots on' : 'Watch: daily snapshots, we tell you what changed'}
+      title={active ? 'Watching: daily change snapshots on' : 'Watch: daily snapshots, we tell you what changed'}
       className={`focus-ring shrink-0 w-8 h-8 inline-flex items-center justify-center rounded-md border text-sm leading-none transition ${
         active
           ? 'border-amber-400/50 bg-amber-400/[0.10] text-amber-300 hover:bg-amber-400/[0.16]'

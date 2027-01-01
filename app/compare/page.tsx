@@ -39,8 +39,7 @@ export default async function ComparePage({ searchParams }: PageProps) {
         <p className="mono text-[11px] uppercase tracking-widest text-neutral-400 mb-2">Side by side</p>
         <h1 className="text-3xl font-semibold text-neutral-100 tracking-tight">Compare programs</h1>
         <p className="mt-3 text-sm text-neutral-400 max-w-2xl">
-          Pick up to 4 programs to compare rewards, scope, safe harbor, and platform side by side.
-          Selections persist in your browser. No account needed.
+          Compare up to 4 programs on rewards, scope, and safe harbor. Saved in your browser, no account needed.
         </p>
       </header>
 
@@ -55,8 +54,7 @@ export default async function ComparePage({ searchParams }: PageProps) {
             </>
           }
         >
-          Nothing here yet. Open any two programs, hit <span className="mono text-emerald-300">+ compare</span>, and
-          payouts, scope size, safe harbor, and status line up side by side so the trade-offs are obvious.
+          Open any two programs and hit <span className="mono text-emerald-300">+ compare</span> to line them up here.
         </EmptyState>
       ) : (
         <div className="border border-neutral-900 rounded-lg overflow-hidden bg-neutral-950/40 overflow-x-auto">

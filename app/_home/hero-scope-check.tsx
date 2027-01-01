@@ -152,7 +152,7 @@ function ErrorLine({ error }: { error: 'empty' | 'too_long' | 'db' }) {
     error === 'empty'
       ? 'Enter a domain to check, e.g. shopify.com'
       : error === 'too_long'
-        ? 'That does not look like a domain. Try a hostname like shopify.com'
+        ? 'That is not a domain. Try shopify.com'
         : 'The index is unreachable right now. Try the full lookup.';
   return (
     <p className="mono text-sm text-amber-300/90">

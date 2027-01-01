@@ -27,7 +27,7 @@ export function Features({ s }: FeaturesProps) {
           <SectionEyebrow n="03" label="What it does" />
           <h2 className="mono mt-6 text-4xl md:text-5xl font-medium tracking-[-0.02em] text-neutral-50 max-w-2xl">
             Start with the index.<br />
-            <span className="text-neutral-400">Then track, compare, and catch every scope change.</span>
+            <span className="text-neutral-400">Then track what changes.</span>
           </h2>
         </div>
 
@@ -37,11 +37,10 @@ export function Features({ s }: FeaturesProps) {
           <div className="border border-neutral-900 rounded-2xl p-6 bg-neutral-950/40 hover:border-neutral-800 transition relative overflow-hidden group h-full">
             <div className="flex items-start justify-between">
               <div className="max-w-md">
-                <p className="text-sm text-emerald-300">Index</p>
-                <h3 className="text-2xl font-semibold text-neutral-100 mt-3">Unified index</h3>
+                <h3 className="text-2xl font-semibold text-neutral-100">Unified index</h3>
                 <p className="text-neutral-400 mt-3 leading-relaxed">
-                  One table across eight platforms. Sort by max reward or hunt score, filter by asset type,
-                  jump to the highest payouts first. {s ? `${s.bountyPrograms.toLocaleString()} of ${s.programs.toLocaleString()} pay in cash right now.` : ''}
+                  Every platform in one table. Sort by reward or hunt score, filter by asset type.{' '}
+                  {s ? `${s.bountyPrograms.toLocaleString()} of ${s.programs.toLocaleString()} pay cash.` : ''}
                 </p>
               </div>
               <code className="mono text-[11px] text-neutral-400 group-hover:text-emerald-400 transition shrink-0">
@@ -75,10 +74,9 @@ export function Features({ s }: FeaturesProps) {
           <Tilt className="col-span-6 md:col-span-2 rounded-2xl">
           <Link href="/scope-lookup" className="block h-full focus-ring rounded-2xl">
           <div className="border border-neutral-900 rounded-2xl p-6 bg-neutral-950/40 hover:border-neutral-800 transition group h-full">
-            <p className="text-sm text-emerald-300">Lookup</p>
-            <h3 className="text-2xl font-semibold text-neutral-100 mt-3">Scope lookup</h3>
+            <h3 className="text-2xl font-semibold text-neutral-100">Scope lookup</h3>
             <p className="text-neutral-400 mt-3 leading-relaxed text-sm">
-              Paste a domain. Instant verdict: in-scope somewhere, or not.
+              Paste a domain, get a verdict.
             </p>
             <div className="mt-8 mono text-xs">
               <p className="text-neutral-400">$ /scope/tesla.com</p>
@@ -94,10 +92,9 @@ export function Features({ s }: FeaturesProps) {
           <Tilt className="col-span-6 md:col-span-2 rounded-2xl">
           <Link href="/how-scored" className="block h-full focus-ring rounded-2xl">
           <div className="border border-neutral-900 rounded-2xl p-6 bg-neutral-950/40 hover:border-neutral-800 transition group h-full">
-            <p className="text-sm text-emerald-300">Score</p>
-            <h3 className="text-2xl font-semibold text-neutral-100 mt-3">Hunt score</h3>
+            <h3 className="text-2xl font-semibold text-neutral-100">Hunt score</h3>
             <p className="text-neutral-400 mt-3 leading-relaxed text-sm">
-              A 0–100 sort signal from payout, bounty vs VDP, and freshness. The formula is public. It ranks the index, it does not predict payouts.
+              A 0 to 100 rank from payout, bounty vs VDP, and freshness. Public formula. Not a payout prediction.
             </p>
             <div className="mt-6 flex items-center gap-3">
               <span className="mono text-4xl font-semibold text-emerald-300 tabular-nums leading-none">87</span>
@@ -119,10 +116,9 @@ export function Features({ s }: FeaturesProps) {
           <div className="border border-neutral-900 rounded-2xl p-6 bg-neutral-950/40 hover:border-neutral-800 transition group h-full">
             <div className="flex items-start justify-between">
               <div className="max-w-md">
-                <p className="text-sm text-emerald-300">Feed</p>
-                <h3 className="text-2xl font-semibold text-neutral-100 mt-3">Log &amp; RSS</h3>
+                <h3 className="text-2xl font-semibold text-neutral-100">Log &amp; RSS</h3>
                 <p className="text-neutral-400 mt-3 leading-relaxed text-sm">
-                  New programs surface within an hour, grouped as a dated log. Subscribe by RSS or read the web view.
+                  New programs within an hour, as a dated log. Read it here or by RSS.
                 </p>
               </div>
               <code className="mono text-[11px] text-neutral-400 group-hover:text-emerald-400 transition shrink-0">

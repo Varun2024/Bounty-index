@@ -23,10 +23,9 @@ export function FilterSubsSection({ subs, signedIn, platforms, assetTypes, prefi
     <section id="filter-subs" className="mb-10 scroll-mt-24">
       <h2 className="text-lg font-semibold text-neutral-100 mb-3">Filter subscriptions</h2>
       <p className="text-sm text-neutral-400 mb-5 leading-relaxed max-w-2xl">
-        A per-program alert pings you about programs you already know. A filter subscription is a{' '}
-        <span className="text-neutral-200">radar</span>: describe what you&rsquo;re hunting for once
-        (platform, minimum reward, asset type, safe harbor) and get pinged the moment any program starts
-        matching, including ones that launch tomorrow. One digest per run, not a flood.
+        A filter subscription is a <span className="text-neutral-200">radar</span>: describe what
+        you&rsquo;re hunting for (platform, minimum reward, asset type, safe harbor) and get pinged when
+        any program starts matching, new ones included. One digest per run.
       </p>
 
       {signedIn ? (

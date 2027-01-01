@@ -21,11 +21,11 @@ const COLUMNS: { key: keyof Omit<CompareRow, 'name' | 'active'>; label: string }
 
 export function Comparison() {
   const rows: CompareRow[] = [
-    { name: 'bounty.index', coverage: '7 of 7 · unified', lookup: '✓ paste a domain', history: '✓ daily + RSS', community: '✓ response times', mcp: '✓ /mcp endpoint', active: true },
-    { name: 'HackerOne directory', coverage: '1 of 7', lookup: '✗', history: '✗', community: '✗', mcp: '✗' },
-    { name: 'Bugcrowd programs page', coverage: '1 of 7', lookup: '✗', history: '✗', community: '✗', mcp: '✗' },
+    { name: 'bounty.index', coverage: '8 of 8 · unified', lookup: '✓ paste a domain', history: '✓ daily + RSS', community: '✓ response times', mcp: '✓ /mcp endpoint', active: true },
+    { name: 'HackerOne directory', coverage: '1 of 8', lookup: '✗', history: '✗', community: '✗', mcp: '✗' },
+    { name: 'Bugcrowd programs page', coverage: '1 of 8', lookup: '✗', history: '✗', community: '✗', mcp: '✗' },
     { name: 'disclose.io', coverage: 'VDP policies only', lookup: '✗', history: '✗', community: '✗', mcp: '✗' },
-    { name: 'bounty-targets-data', coverage: '5 of 7 · raw JSON', lookup: 'grep + jq', history: 'git log', community: '✗', mcp: '✗' },
+    { name: 'bounty-targets-data', coverage: '4 of 8 · raw JSON', lookup: 'grep + jq', history: 'git log', community: '✗', mcp: '✗' },
   ];
   return (
     <section className="border-t border-neutral-900 bg-neutral-950/40 relative overflow-hidden">
@@ -40,15 +40,11 @@ export function Comparison() {
             {/* Rhetorical turn with real weight: the critique recedes (muted), the payoff lands bright
                 + accented, so the section reads as a verdict, not a paragraph. */}
             <p className="mt-5 text-lg text-neutral-300 leading-snug">
-              Platforms list only their own. Directories show policies, not live scope. Raw JSON means
-              living in <code className="mono text-neutral-200">jq</code>.{' '}
-              <span className="text-neutral-400">
-                Not one does it for you: what moved overnight, whether a domain is in scope, or an answer your agent reads over{' '}
-                <code className="mono text-neutral-400">MCP</code>.
-              </span>
+              Platforms list only their own programs. Directories show policies, not live scope. Raw
+              JSON leaves you in <code className="mono text-neutral-200">jq</code>.
             </p>
             <p className="mt-4 text-lg md:text-xl text-neutral-100 font-medium leading-snug">
-              This does all of it. <span className="text-emerald-300">Every platform, free, no account.</span>
+              This puts them in one place. <span className="text-emerald-300">Free, no account.</span>
             </p>
           </div>
 
@@ -138,7 +134,7 @@ export function Comparison() {
 
         {/* One-line verdict so the table lands a conclusion, not just data. */}
         <p className="mt-5 text-sm text-neutral-400">
-          <span className="text-emerald-300 font-medium">bounty.index</span> is the only one that does all five, across all seven platforms, in one place.
+          <span className="text-emerald-300 font-medium">bounty.index</span> is the only one with all five.
         </p>
       </div>
     </section>
@@ -146,7 +142,7 @@ export function Comparison() {
 }
 
 // On the active (bounty.index) row every cell reads emerald, descriptor cells like
-// "7 of 7 · unified" included, so the winning row's strongest value isn't dimmer than
+// "8 of 8 · unified" included, so the winning row's strongest value isn't dimmer than
 // its own checkmarks. One map, shared by the mobile card stack and the desktop table.
 function cellColor(value: string, active?: boolean): string {
   if (value === '✗') return 'text-neutral-700';

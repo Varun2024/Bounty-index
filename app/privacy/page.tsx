@@ -4,7 +4,7 @@ import Link from 'next/link';
 // Static page, no dynamic data. Keep the contact address in one place so it is
 // trivial to change, and so the mailto and the body never drift apart.
 const CONTACT_EMAIL = 'varunshukla747@gmail.com';
-const EFFECTIVE = 'November 2, 2026';
+const EFFECTIVE = 'January 2, 2027';
 
 export const metadata: Metadata = {
   title: 'Privacy · Bounty Index',
@@ -28,10 +28,10 @@ export default function PrivacyPage() {
       <section className="mt-10 space-y-4">
         <h2 className="text-xl font-semibold text-neutral-100">The short version</h2>
         <ul className="text-sm text-neutral-400 leading-relaxed space-y-2 list-disc pl-5">
-          <li>Browse without signing in and I collect no personal data about you, just anonymous, aggregated traffic counts.</li>
+          <li>Browse without signing in and I don&rsquo;t know who you are. I do use PostHog to see who drops by, hehe, hope you don&rsquo;t mind.</li>
           <li>Sign in with GitHub and I store your GitHub name, email, and avatar so your account works across devices.</li>
           <li>Everything you save (watchlist, notes, filters, alerts) is yours. Delete your account and it all goes with it.</li>
-          <li>No cookie banner, because the only cookie is the one that keeps you signed in, and the analytics are cookieless.</li>
+          <li>Two cookies at most: one keeps you signed in, and one from PostHog tells a returning browser from a new one.</li>
         </ul>
       </section>
 
@@ -41,9 +41,10 @@ export default function PrivacyPage() {
         <div className="border border-neutral-900 rounded-lg p-5 bg-neutral-950/40">
           <h3 className="text-neutral-100 font-medium mb-2">When you just browse</h3>
           <p className="text-sm text-neutral-400 leading-relaxed">
-            Nothing that identifies you. The site uses Vercel Web Analytics, which is cookieless and counts page views in
-            aggregate without building a profile of you. My host (Vercel) also keeps short-lived server logs that include
-            IP addresses, the normal plumbing every website has, used to serve pages and stop abuse.
+            Nothing with your name on it. I use PostHog to see which pages get visited and what gets clicked. It sets a
+            cookie and uses your browser&rsquo;s local storage so a returning visitor counts once, not twice. My host
+            (Cloudflare) also keeps short-lived server logs that include IP addresses, the normal plumbing every website
+            has, used to serve pages and stop abuse.
           </p>
         </div>
 
@@ -52,8 +53,7 @@ export default function PrivacyPage() {
           <p className="text-sm text-neutral-400 leading-relaxed">
             Signing in is optional and only unlocks the saved features below. When you do, GitHub shares your profile and I
             store your <span className="text-neutral-200">name, email, and avatar image</span>, plus the OAuth tokens that
-            link your account to GitHub. If the database is briefly down during sign-in, that same GitHub profile is held in
-            a short queue so your account still gets created once service returns. I never see or store your GitHub password.
+            link your account to GitHub. I never see or store your GitHub password.
           </p>
         </div>
 
@@ -80,8 +80,11 @@ export default function PrivacyPage() {
           <h3 className="text-neutral-100 font-medium mb-2">The MCP endpoint</h3>
           <p className="text-sm text-neutral-400 leading-relaxed">
             The public MCP endpoint is open and needs no account. For each request I log the IP address and user-agent, with
-            no name attached, purely to count how many tools connect and to catch abuse. It is not linked to any signed-in
-            account.
+            no name attached, to count how many tools connect and to catch abuse. Tool calls also go to PostHog (which tool,
+            what was asked, what came back) so I can see what gets used. Without a token those calls are anonymous. If you
+            call with an MCP token from your account, they are linked to your account, with your{' '}
+            <span className="text-neutral-200">name and email</span>. Discord webhook URLs are stripped before anything is
+            sent.
           </p>
         </div>
       </section>
@@ -90,8 +93,8 @@ export default function PrivacyPage() {
         <h2 className="text-xl font-semibold text-neutral-100">Why I hold it, and the legal basis</h2>
         <p className="text-sm text-neutral-400 leading-relaxed">
           Account data exists to run the features you asked for: that is performance of the service you signed up for. Server
-          logs and the MCP request log exist to keep the site up and stop abuse: that is my legitimate interest in a working,
-          un-abused site. I do not use any of it for advertising, and I do not sell or rent it to anyone.
+          logs, the MCP request log, and the analytics exist to keep the site up, stop abuse, and show me what gets used:
+          that is my legitimate interest in a working, un-abused site. I do not use any of it for advertising, and I do not sell or rent it to anyone.
         </p>
       </section>
 
@@ -103,7 +106,8 @@ export default function PrivacyPage() {
         <ul className="text-sm text-neutral-400 leading-relaxed space-y-2 list-disc pl-5">
           <li><span className="text-neutral-200">GitHub</span> handles sign-in (OAuth).</li>
           <li><span className="text-neutral-200">Neon</span> hosts the Postgres database where your account data lives.</li>
-          <li><span className="text-neutral-200">Vercel</span> hosts the site, the cookieless analytics, and the brief sign-in queue.</li>
+          <li><span className="text-neutral-200">Cloudflare</span> hosts the site.</li>
+          <li><span className="text-neutral-200">PostHog</span> runs the analytics, for the site and the MCP endpoint.</li>
           <li><span className="text-neutral-200">Discord</span> receives alert messages, but only for subscriptions you create.</li>
         </ul>
         <p className="text-sm text-neutral-400 leading-relaxed">
@@ -114,10 +118,10 @@ export default function PrivacyPage() {
       <section className="mt-10 space-y-4">
         <h2 className="text-xl font-semibold text-neutral-100">Cookies</h2>
         <p className="text-sm text-neutral-400 leading-relaxed">
-          One cookie, and it is the session cookie that keeps you signed in after you log in with GitHub. It is strictly
-          necessary for the account to work, so there is no consent banner to click through. The analytics are cookieless
-          and store nothing on your device. If I ever add a tracker that is not strictly necessary, this section and the
-          banner situation change, and I will say so here first.
+          Two. The session cookie keeps you signed in after you log in with GitHub, and the account can&rsquo;t work
+          without it. The other is PostHog&rsquo;s, which also uses local storage, and it only tells a returning browser
+          from a new one. No ad cookies, nothing shared with ad networks. If you&rsquo;d rather not be counted, block it
+          with any tracker blocker and the site works the same.
         </p>
       </section>
 

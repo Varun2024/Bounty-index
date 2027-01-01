@@ -43,7 +43,7 @@ Each page answers a common query with a live count, a ranked list, and an FAQ:
 - [Hardware / IoT programs](${SITE_URL}/programs/hardware): programs with hardware and devices in scope
 
 ## Data access for agents
-- MCP endpoint: ${SITE_URL}/api/mcp/v2, a Model Context Protocol server (Streamable HTTP) with 14 tools, 3 prompts, and a stats resource for querying programs, scope, payouts, and changes directly
+- MCP endpoint: ${SITE_URL}/api/mcp/v2, a Model Context Protocol server (Streamable HTTP) with 18 tools, 3 prompts, and 2 resources for querying programs, scope, payouts, and changes directly
 - MCP server card (auto-discovery): ${SITE_URL}/.well-known/mcp.json
 - REST export (CSV): ${SITE_URL}/api/export/programs?format=csv
 - REST export (JSON): ${SITE_URL}/api/export/programs?format=json

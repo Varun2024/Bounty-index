@@ -96,7 +96,7 @@ export function SectionNav({ hasPayouts = false, hasSimilar = false, programName
         <div className="ml-auto flex items-center gap-2 shrink-0">
           <span
             className="mono text-xs tabular-nums hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-neutral-800 bg-neutral-950/60"
-            title="Hunt score — how we rank the index"
+            title="Hunt score: how we rank the index"
           >
             <span className="text-neutral-400 text-[10px] uppercase tracking-widest">hunt</span>
             <span className={huntScoreTone(huntScore)}>{huntScore}</span>
