@@ -2,8 +2,10 @@ import { createMcpHandler } from 'mcp-handler';
 import { ResourceTemplate } from '@modelcontextprotocol/server';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { z } from 'zod';
+import { getRequestHeaders, type IdentifyFunction } from '@posthog/mcp';
 import { and, desc, eq } from 'drizzle-orm';
 import {
+  instrumentMcp,
   registerCoreTools,
   withMcpLogging,
   summarize,
@@ -25,7 +27,7 @@ import {
   getDisclosedReports,
 } from '@/lib/db/queries';
 import { db } from '@/lib/db/client';
-import { discordWebhooks, programs } from '@/lib/db/schema';
+import { discordWebhooks, programs, users } from '@/lib/db/schema';
 import { validateDiscordWebhookUrl } from '@/lib/discord';
 import { verifyMcpToken } from '@/lib/mcp-tokens';
 
@@ -42,6 +44,28 @@ const mcpUserStore = new AsyncLocalStorage<{ userId: string | null }>();
 function currentUserId(): string | null {
   return mcpUserStore.getStore()?.userId ?? null;
 }
+
+// PostHog identity for MCP analytics. Most traffic is the public reads with no token, and those
+// stay anonymous (null) without touching the DB. A call carrying a valid MCP token is attributed
+// to the account that owns it. distinctId is the NextAuth user id: the site never calls
+// posthog.identify, so this id is the one to reuse if the web app starts identifying too.
+const identifyMcpUser: IdentifyFunction = async (_request, extra) => {
+  const header = getRequestHeaders(extra)?.authorization;
+  const [type, token] = String(Array.isArray(header) ? header[0] : (header ?? '')).split(' ');
+  if (type?.toLowerCase() !== 'bearer' || !token) return null;
+  try {
+    // The request wrapper already resolved this token; fall back to verifying it ourselves.
+    const userId = currentUserId() ?? (await verifyMcpToken(token))?.userId;
+    if (!userId) return null;
+    const [user] = await db.select({ email: users.email, name: users.name }).from(users).where(eq(users.id, userId)).limit(1);
+    return {
+      distinctId: userId,
+      properties: { ...(user?.email ? { email: user.email } : {}), ...(user?.name ? { name: user.name } : {}) },
+    };
+  } catch {
+    return null; // analytics must never break a tool call
+  }
+};
 
 // Verify a Discord webhook is live before we persist it (and confirm the caller controls it).
 // SSRF is already closed off by validateDiscordWebhookUrl (discord.com hosts only).
@@ -71,6 +95,7 @@ async function pingWebhook(url: string, name: string, platform: string): Promise
 
 const handler = createMcpHandler(
   (server) => {
+    instrumentMcp(server, identifyMcpUser);
     registerCoreTools(server);
 
     server.registerTool(

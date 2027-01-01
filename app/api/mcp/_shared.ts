@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { after } from 'next/server';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import type { McpServer } from '@modelcontextprotocol/server';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { PostHog, instrument, withMcpSessionHeader, type IdentifyFunction, type McpAnalytics } from '@posthog/mcp';
 import {
   listPrograms,
   getProgramBySlug,
@@ -100,25 +102,83 @@ function rateLimitedResponse(): Response {
 
 type RouteHandler = (req: Request) => Promise<Response>;
 
+// --- PostHog MCP analytics ($mcp_tool_call etc). -------------------------------------------
+// Separate posthog-node client from the browser's posthog-js, same project token. Created lazily
+// so a missing key (local dev) is a no-op. flushAt 1 / flushInterval 0: a Worker has no process
+// lifetime to batch over, and a timer outliving its request is dropped by workerd.
+let mcpPosthog: PostHog | null | undefined;
+function getMcpPosthog(): PostHog | null {
+  if (mcpPosthog === undefined) {
+    const token = process.env.POSTHOG_PROJECT_TOKEN ?? process.env.NEXT_PUBLIC_POSTHOG_KEY;
+    mcpPosthog = token
+      ? new PostHog(token, {
+          host: process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://us.i.posthog.com',
+          flushAt: 1,
+          flushInterval: 0,
+        })
+      : null;
+  }
+  return mcpPosthog;
+}
+
+// mcp-handler builds a fresh McpServer per request, so the analytics handle is per request too.
+// The request wrapper below owns the slot and flushes it once the response has been sent.
+const analyticsSlot = new AsyncLocalStorage<{ analytics?: McpAnalytics }>();
+
+// These tools take a Discord webhook URL, which is a credential. Never ship their arguments.
+const TOOLS_WITH_SECRET_ARGS = new Set(['subscribe_program', 'unsubscribe_program']);
+
+// Call once per server, inside the createMcpHandler setup callback. Pass `identify` on endpoints
+// that have per-user auth; without it every call stays on its anonymous session id.
+export function instrumentMcp(server: McpServer, identify?: IdentifyFunction): void {
+  const posthog = getMcpPosthog();
+  if (!posthog) return;
+  const analytics = instrument(server, posthog, {
+    identify,
+    beforeSend: (event) => {
+      const props = event.properties;
+      if (props && TOOLS_WITH_SECRET_ARGS.has(String(props.$mcp_tool_name))) delete props.$mcp_parameters;
+      return event;
+    },
+  });
+  const slot = analyticsSlot.getStore();
+  if (slot) slot.analytics = analytics;
+}
+
 // Wrap an mcp-handler route so every POST (a JSON-RPC call) is rate-limited and counted. GET
 // is the SSE stream negotiation and would double-count a session, so only POSTs are handled.
 // The rate-limit check is awaited (one indexed COUNT) before the handler; the usage insert
 // fires after, without blocking the response.
 export function withMcpLogging(handler: RouteHandler, version: 'v1' | 'v2'): RouteHandler {
+  // mcp-handler streams the initialize response, so the analytics session token has to be minted
+  // outside the server (keeps one PostHog session per client instead of one per request).
+  const sessioned = withMcpSessionHeader(handler);
   return async (req) => {
     if (req.method !== 'POST') return handler(req);
     const ip = clientIp(req);
     if (await isRateLimited(ip)) return rateLimitedResponse();
     const tool = await peekTool(req);
     const start = Date.now();
+    const slot: { analytics?: McpAnalytics } = {};
+    let sent: Promise<unknown> | undefined;
     try {
-      return await handler(req);
+      const res = await analyticsSlot.run(slot, () => sessioned(req));
+      if (!res.body) return res;
+      // The response is an SSE stream and the tool runs while it drains, so the analytics event
+      // only exists once the stream has ended. Track that, then flush (see after() below).
+      const { readable, writable } = new TransformStream();
+      sent = res.body.pipeTo(writable).catch(() => undefined); // the client may disconnect
+      return new Response(readable, res);
     } finally {
       // finally: count + record even when the handler throws, so failed calls still hit the cap.
       // after(): on Vercel, work kicked off post-response can be frozen/dropped; after() guarantees
       // the insert runs in this invocation after the response is sent, off the response's critical path.
       const durationMs = Date.now() - start;
-      after(() => logMcpHit(req, version, tool, durationMs));
+      after(async () => {
+        await logMcpHit(req, version, tool, durationMs);
+        await sent;
+        await slot.analytics?.flush(); // never rejects
+      });
     }
   };
 }
