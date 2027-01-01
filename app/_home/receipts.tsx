@@ -46,8 +46,8 @@ export function Receipts({ s }: ReceiptsProps) {
     },
     {
       label: 'privacy',
-      value: 'no email · no cookies · no ads',
-      desc: 'GitHub sign-in is optional, and only for what needs an account: watchlist sync, Discord alerts, notes. Analytics are anonymous pageviews.',
+      value: 'no email · no ads · nothing sold',
+      desc: 'GitHub sign-in is optional, and only for what needs an account: watchlist sync, Discord alerts, notes. I do use PostHog to see who drops by, hehe, hope you don’t mind.',
       href: '/how-it-works',
       cta: 'how it works',
     },
